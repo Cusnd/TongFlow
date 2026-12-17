@@ -35,7 +35,7 @@ def arguments():
         command.add_argument("--input", type=Path, help="Read UTF-8 JSON from a file (default is standard input)")
     tree = subs.add_parser("tree", help="List topics and parents, optionally under a specific topic ID")
     tree.add_argument("id", nargs="?")
-    find = subs.add_parser("find", help="Search names, aliases, learner statements, context and artifact titles")
+    find = subs.add_parser("find", help="Search topics, learner statements, teaching details and artifact titles")
     find.add_argument("query")
     find.add_argument("--topics-only", action="store_true", help="Search only topics and aliases")
     context = subs.add_parser("context", help="Get teaching context for one or more topics")

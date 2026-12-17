@@ -49,13 +49,16 @@ def run():
     p.add_argument("--home", help="Teach directory for this query")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--topic", action="append", help="Exact ID for direct evidence, repeat as needed")
-    group.add_argument("--find", help="Find a topic by name, alias or ID")
+    group.add_argument("--find", help="Search topics, learner wording and teaching details separately")
+    group.add_argument("--teaching", action="store_true", help="Browse actual instruction including untagged records")
     group.add_argument("--goals", action="store_true", help="Historical goal statements only")
     p.add_argument("--offset", type=int, default=0)
     p.add_argument("--limit", type=int, default=40)
     args = p.parse_args()
     if args.limit < 1 or args.offset < 0:
         p.error("Use a positive limit and nonnegative offset.")
+    if args.find is not None and not args.find.strip():
+        p.error("Enter a search term.")
     home = teach_home(args.home)
     index = outside_package(home / ".teach" / "learning.sqlite3")
     info = dict(home=str(home), library=str(home / "library"), initialized=index.is_file())
@@ -72,27 +75,32 @@ def run():
             info[name] = [dict(r) for r in rows[:args.limit]]
             info[name + "_more"] = len(rows) > args.limit
 
-        if not args.topic and not args.goals:
+        if not args.topic and not args.goals and not args.teaching:
             info["reference"] = reference(home)
             info["sources"] = [dict(r) for r in db.execute("SELECT name,ref FROM sources WHERE enabled=1")]
-            needle = (args.find or "").casefold()
-            db.create_function("matches", 1, lambda s: needle in s.casefold())
+            needle = (args.find or "").strip().casefold()
+            db.create_function("matches", 1, lambda s: needle in (s or "").casefold())
             page("topics", """SELECT * FROM topics t WHERE matches(id) OR matches(name) OR
                 EXISTS(SELECT 1 FROM aliases WHERE topic=t.id AND matches(name)) ORDER BY t.rowid""")
             for topic in info["topics"]:
                 topic["aliases"] = [r[0] for r in db.execute(
                     "SELECT name FROM aliases WHERE topic=?", (topic["id"],))]
-            return info
+            if not args.find:
+                return info
 
         values = args.topic or []
         ids = ",".join("?" for _ in values)
-        scope = "e.kind='goal'"
+        scope = "e.kind='goal'" if args.goals else "e.kind NOT IN ('preference','goal')"
+        taught = ""
+        if args.find:
+            scope += " AND (matches(e.text) OR matches(e.context))"
+            taught = "AND (matches(t.subject) OR matches(t.depth) OR matches(t.ref))"
         if values:
             known = {r[0] for r in db.execute(f"SELECT id FROM topics WHERE id IN ({ids})", values)}
             if known != set(values):
                 raise ValueError("Unknown Teach topic ID. Check topic names and aliases first.")
-            scope = f"""e.kind NOT IN ('preference','goal') AND e.id IN
-                (SELECT event FROM event_topics WHERE topic IN ({ids}))"""
+            scope += f" AND e.id IN (SELECT event FROM event_topics WHERE topic IN ({ids}))"
+            taught = f"AND t.id IN (SELECT teaching FROM teaching_topics WHERE topic IN ({ids}))"
             page("relations", f"SELECT * FROM relations WHERE src IN ({ids}) OR dst IN ({ids}) ORDER BY rowid",
                  values * 2)
             page("artifacts", f"""SELECT * FROM artifacts WHERE id IN
@@ -100,6 +108,18 @@ def run():
             for item in info["artifacts"]:
                 item["topics"] = [r[0] for r in db.execute(
                     "SELECT topic FROM artifact_topics WHERE artifact=?", (item["id"],))]
+        if not args.goals:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='teachings'").fetchone():
+                page("teaching", f"""SELECT t.* FROM teachings t WHERE
+                    NOT EXISTS (SELECT 1 FROM teachings newer WHERE newer.supersedes=t.id) {taught}
+                    ORDER BY t.at DESC,t.id DESC""", values)
+                for item in info["teaching"]:
+                    item["topics"] = [r[0] for r in db.execute(
+                        "SELECT topic FROM teaching_topics WHERE teaching=?", (item["id"],))]
+            else:
+                info.update(teaching=[], teaching_more=False)
+        if args.teaching:
+            return info
         page("events", f"""SELECT * FROM events e WHERE {scope}
             AND NOT EXISTS (SELECT 1 FROM events newer WHERE newer.supersedes=e.id)
             ORDER BY at DESC,id DESC""", values)

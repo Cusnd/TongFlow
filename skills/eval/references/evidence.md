@@ -16,8 +16,9 @@ sh 'ROOT/scripts/run.sh' archive history --topic limits
 
 [study.py](../scripts/study.py) opens the existing database read-only. It resolves `study --home ABSOLUTE_TEACH_DIR`, `TEACH_HOME`, the saved Teach location or `~/Documents/Codex/Teach`. No command here opens source files or handouts.
 
-- `study` lists topic IDs, names, parents and aliases, enabled source references and optional reference folder metadata. `study --find TERM` narrows the topic list. Parents and children can represent different depths.
-- `study --topic ID` returns direct learner events, artifact metadata and relations. Repeat `--topic` for related IDs. A prerequisite edge points from a topic to its prerequisite. Superseded statements and old preferences are excluded. Artifact paths are relative to the returned library.
+- `study` lists topic IDs, names, parents and aliases, enabled source references and optional reference folder metadata. `study --find TERM` searches topic names, aliases and IDs, learner text and context, and the subject, depth and locator of instruction. Inspect the separate `topics`, `events` and `teaching` matches even when the topic search is empty.
+- `study --topic ID` returns direct learner events, teaching records, artifact metadata and relations. Repeat `--topic` for related IDs. A prerequisite edge points from a topic to its prerequisite. Superseded statements and teaching records and old preferences are excluded. Artifact paths are relative to the returned library.
+- `study --teaching` pages through instruction alone, including details without topic links. The agent's free-text `subject` and `depth` describe what was taught and to what extent. Separate teaching IDs from learner event IDs in citations. Check the wording for limitations. A mention, a worked explanation, learner feedback and demonstrated performance support different claims. Earlier libraries may have no teaching records. An absence here cannot rule out prior study.
 - `study --goals` returns historical learner goal statements for relevant goal discovery. These do not set current goals.
 - Use `--limit` and `--offset` when a relevant group has a true `*_more` flag. Sampling is fine when described as such.
 

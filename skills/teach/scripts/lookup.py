@@ -1,6 +1,6 @@
 """Bounded, topic-aware retrieval. Only query SQLite, never crawl the archive."""
 from collections import defaultdict
-from store import rows, lineage
+from store import has_teaching, rows, lineage
 
 
 def marks(values):
@@ -54,7 +54,11 @@ def find(db, query, limit, topics_only=False):
         FROM events e WHERE hit(e.text) OR hit(e.context) ORDER BY at DESC,id DESC LIMIT ?""", (limit,))
     artifacts = rows(db, """SELECT * FROM artifacts WHERE hit(id) OR hit(title)
         ORDER BY updated DESC,rowid DESC LIMIT ?""", (limit,))
+    teaching = rows(db, """SELECT t.*, (SELECT id FROM teachings n WHERE n.supersedes=t.id) AS replaced_by
+        FROM teachings t WHERE hit(subject) OR hit(depth) OR hit(ref)
+        ORDER BY at DESC,id DESC LIMIT ?""", (limit,)) if has_teaching(db) else []
     return {"topics": decorate(db, topics, "topic"), "events": decorate(db, events, "event"),
+            "teaching": decorate(db, teaching, "teaching"),
             "artifacts": decorate(db, artifacts, "artifact")}
 
 
@@ -63,6 +67,17 @@ def legacy_preferences(db):
         AND NOT EXISTS (SELECT 1 FROM events n WHERE n.supersedes=e.id)
         ORDER BY at DESC, id DESC""")
     return decorate(db, records, "event")
+
+
+def current_teaching(db, limit, keys=()):
+    if not has_teaching(db):
+        return []
+    fields = "t.*" if keys else "t.id,t.at,t.subject"
+    scope = f"AND t.id IN (SELECT teaching FROM teaching_topics WHERE topic IN ({marks(keys)}))" if keys else ""
+    items = rows(db, f"""SELECT {fields} FROM teachings t
+        WHERE NOT EXISTS (SELECT 1 FROM teachings n WHERE n.supersedes=t.id) {scope}
+        ORDER BY t.at DESC,t.id DESC LIMIT ?""", (*keys, limit))
+    return decorate(db, items, "teaching")
 
 
 def context(db, keys, limit, legacy=False):
@@ -98,6 +113,7 @@ def context(db, keys, limit, legacy=False):
         "children": children, "links": links,
         ("goals_and_preferences" if legacy else "goals"): evidence(ancestors, True),
         "direct": evidence(keys),
+        "teaching": current_teaching(db, limit, keys),
         "artifacts": decorate(db, artifacts, "artifact"),
         **resources(db),
     }
@@ -143,10 +159,13 @@ def status(db):
         GROUP BY t.id ORDER BY last_seen DESC, MAX(e.id) DESC LIMIT 5""")
     count = db.execute("""SELECT COUNT(*) FROM events e WHERE kind='preference'
         AND NOT EXISTS (SELECT 1 FROM events n WHERE n.supersedes=e.id)""").fetchone()[0]
-    return {**outline(db), "recent": recent, "legacy_preference_count": count, **resources(db)}
+    return {**outline(db), "recent": recent, "recent_teaching": current_teaching(db, 5),
+            "legacy_preference_count": count, **resources(db)}
 
 
 def export(db):
     tables = ("topics", "aliases", "relations", "events", "event_topics", "formats", "sources",
               "artifacts", "artifact_topics", "artifact_events")
+    if has_teaching(db):
+        tables += ("teachings", "teaching_topics")
     return {"version": 1, **{table: rows(db, f"SELECT * FROM {table}") for table in tables}}

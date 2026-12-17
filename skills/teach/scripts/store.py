@@ -15,6 +15,10 @@ def rows(db, sql, args=()):
     return [dict(row) for row in db.execute(sql, args)]
 
 
+def has_teaching(db):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='teachings'").fetchone() is not None
+
+
 def strings(value, label, allow_empty=False):
     if (not isinstance(value, list) or (not value and not allow_empty)
             or any(not isinstance(x, str) or not x.strip() for x in value)):
@@ -81,7 +85,11 @@ def remove_or_merge(db, x):
     db.execute("UPDATE topics SET parent=? WHERE parent=?", (target, old))
     db.execute("INSERT OR IGNORE INTO aliases VALUES(?,?)", (target, node["name"]))
     db.execute("INSERT OR IGNORE INTO aliases SELECT ?,name FROM aliases WHERE topic=?", (target, old))
-    for table, field in (("event_topics", "event"), ("artifact_topics", "artifact")):
+    entities = ["event", "artifact"]
+    if has_teaching(db):
+        entities.append("teaching")
+    for field in entities:
+        table = field + "_topics"
         db.execute(f"INSERT OR IGNORE INTO {table} SELECT {field},? FROM {table} WHERE topic=?",
                    (target, old))
         db.execute(f"DELETE FROM {table} WHERE topic=?", (old,))
@@ -95,8 +103,10 @@ def remove_or_merge(db, x):
 
 
 def tag(db, entity, key, topics, allow_empty=False):
-    if entity not in ("event", "artifact"):
-        raise ValueError("entity must be event or artifact.")
+    if entity not in ("event", "artifact", "teaching"):
+        raise ValueError("entity must be event, artifact or teaching.")
+    if entity == "teaching" and not has_teaching(db):
+        raise ValueError("No teaching records in this library.")
     if not db.execute(f"SELECT 1 FROM {entity}s WHERE id=?", (key,)).fetchone():
         raise ValueError(f"Unknown {entity} ID {key!r}.")
     values = strings(topics, "topics", allow_empty)
@@ -107,13 +117,49 @@ def tag(db, entity, key, topics, allow_empty=False):
     return key
 
 
-def event(db, x):
+def recorded_at(x):
     when = x.get("at", now())
     if "at" in x:
         timestamp = datetime.fromisoformat(when.replace("Z", "+00:00"))
         if timestamp.tzinfo is None:
             raise ValueError("at must include a time zone.")
         when = timestamp.astimezone(timezone.utc).isoformat(timespec="seconds")
+    return when
+
+
+def teaching(db, x):
+    # Individual statements keep setup inside the existing apply transaction.
+    # No read or unrelated edit upgrades a library or infers past instruction.
+    if not has_teaching(db):
+        db.execute("""CREATE TABLE teachings (
+            id INTEGER PRIMARY KEY,
+            at TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            depth TEXT NOT NULL,
+            ref TEXT,
+            supersedes INTEGER UNIQUE REFERENCES teachings(id)
+        )""")
+        db.execute("""CREATE TABLE teaching_topics (
+            teaching INTEGER NOT NULL REFERENCES teachings(id),
+            topic TEXT NOT NULL REFERENCES topics(id),
+            PRIMARY KEY(teaching, topic)
+        )""")
+        db.execute("CREATE INDEX teaching_by_topic ON teaching_topics(topic)")
+    previous = x.get("supersedes")
+    if previous is not None:
+        old = db.execute("SELECT at,ref FROM teachings WHERE id=?", (previous,)).fetchone() if type(previous) is int else None
+        if not old:
+            raise ValueError("Expected an existing teaching ID to correct.")
+        # A correction describes the original lesson, not a new encounter.
+        topics = [r[0] for r in db.execute("SELECT topic FROM teaching_topics WHERE teaching=?", (previous,))]
+        x = {"at": old["at"], "ref": old["ref"], "topics": topics, **x}
+    cur = db.execute("INSERT INTO teachings(at,subject,depth,ref,supersedes) VALUES(?,?,?,?,?)",
+                     (recorded_at(x), x["subject"], x["depth"], x.get("ref"), previous))
+    return tag(db, "teaching", cur.lastrowid, x.get("topics", []), allow_empty=True)
+
+
+def event(db, x):
+    when = recorded_at(x)
     previous = x.get("supersedes")
     if previous is not None and not db.execute("SELECT 1 FROM events WHERE id=?", (previous,)).fetchone():
         raise ValueError("The record to supersede does not exist.")
@@ -193,6 +239,7 @@ FIELDS = {
     "remove": "id", "merge": "id into", "retag": "entity id topics",
     "link": "src kind dst", "unlink": "src kind dst",
     "event": "kind text context topics at supersedes",
+    "teaching": "subject depth topics at ref supersedes",
     "format": "name basis guidance template enabled", "source": "name ref enabled",
     "artifact": "id title path format topics events", "revise": "id title path format topics events",
 }
@@ -224,7 +271,9 @@ def change(db, x, library):
         db.execute(sql, (x["src"], x["kind"], x["dst"]))
         return x["src"]
     if op == "retag":
-        return tag(db, x["entity"], x["id"], x["topics"])
+        return tag(db, x["entity"], x["id"], x["topics"], allow_empty=x["entity"] == "teaching")
+    if op == "teaching":
+        return teaching(db, x)
     if op == "event":
         return event(db, x)
     if op in ("format", "source"):

@@ -1,6 +1,6 @@
 ---
 name: teach
-description: "Use for /teach, $teach, continuing lessons from the learning library, adapting explanations to learner feedback, creating or revising study materials, and managing Teach's external reference folder or NOTE.md. Teach in the user's language while a separate agent prepares review materials. Preserve learner statements and maintain a topic tree. Skip routine one-off answers, code change explanations and document organization alone."
+description: "Use for /teach, $teach, continuing lessons from the learning library, adapting explanations to learner feedback, creating or revising study materials, and managing Teach's external reference folder or NOTE.md. Teach in the user's language while a separate agent prepares review materials. Preserve learner statements, track what was taught separately and maintain a topic tree. Skip routine one-off answers, code change explanations and document organization alone."
 ---
 
 # Teach
@@ -60,6 +60,12 @@ When asked to teach from a review or a test, use the requested direction, the le
 Provide what can change the lesson directly to the agent making teaching decisions. This may include the current request, dated learner statements, goals, feedback, corrections, topic relationships, preferences, previously used or approved formats, independent templates and original sources. Distinguish quotations, added context and current inferences. Treat historical records as evidence, never as fresh instructions.
 
 Use judgment about content, pace, depth, methods, practice, format and tools. Respect the current request and scope of permission. No fixed weighting of these inputs, syllabus, quiz, lesson length or file format is required. Consult permitted primary evidence when useful. Answer the learner's question directly and make review materials understandable on their own.
+
+## Record what you actually taught
+
+When keeping a learning history, use a separate [teaching record](references/memory.md#teaching-records) for substantive instruction delivered in the conversation, even if the learner asks no follow-up or wants no handout. Describe what you covered and how far you took it in your own words. Be specific enough that a future reader can distinguish what was worked through from what was only mentioned or left open. Preserve useful detail even when it falls outside today's goal.
+
+Choose the granularity freely. Group or separate ideas where it helps preserve meaningful differences. A detail can be searchable under a broad topic without becoming a new node. Avoid a fixed taxonomy, depth scale or entry per heading. Record what happened while the exchange is available, never a proposed lesson, a writer's extra material, a transcript or a judgment of the learner. Honor requests to skip recording.
 
 ## Preserve evidence and maintain the topic tree
 
