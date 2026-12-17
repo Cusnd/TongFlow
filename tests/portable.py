@@ -13,13 +13,13 @@ SOURCE = Path(__file__).resolve().parents[1] / "skills"
 
 
 def trial(root):
-    profile = root / "用户 目录"
+    profile = root / "Zoë Documents"
     profile.mkdir()
     env = dict(os.environ, HOME=str(profile), USERPROFILE=str(profile), PYTHONDONTWRITEBYTECODE="1")
     for var in ("TONGFLOW_NOTES_DIR", "MY_SKILLS_HOME", "TEACH_HOME", "MY_SKILLS_PYTHON", "PYTHONPATH"):
         env.pop(var, None)
     base = profile / ".config" / "tongflow"
-    env["TEACH_HOME"] = str(profile / "学习 Data")
+    env["TEACH_HOME"] = str(profile / "Study Data Δ")
     installs = {}
 
     def install(skill, path):
@@ -40,23 +40,23 @@ def trial(root):
     def notes(name, *args, **kwargs):
         return call(name, "notes", *args, **kwargs)
 
-    install("teach", "host A/别名-课程")
+    install("teach", "host A/lessons-π")
     result = notes("teach", "show")
     assert not base.exists() and result["skill"]["revision"] == "missing"
     assert Path(result["skill"]["path"]) == base/"teach"/"NOTE.md"
     legacy = base.parent / "my-skills"
     (legacy / "organize").mkdir(parents=True)
     old_note = legacy / "organize" / "NOTE.md"
-    old_note.write_text("原有偏好", encoding="utf-8")
+    old_note.write_text("Previous preference", encoding="utf-8")
     assert Path(notes("teach", "paths")["skill"]["path"]) == legacy/"teach"/"NOTE.md"
     assert not base.exists()
     base.mkdir()
     notes("teach", "init", "--scope", "both")
     assert not (base / "organize").exists()
     s = base/"teach"/"NOTE.md"
-    md = "# 学习\r\n\r\n不能丢掉我的例子。🐦\r\n".encode("utf-8")
+    md = "# Study notes\r\n\r\nKeep my examples. 🐦\r\n".encode("utf-8")
     s.write_bytes(md)
-    (base/"NOTE.md").write_text("中文", encoding="utf-8")
+    (base/"NOTE.md").write_text("Use my language.", encoding="utf-8")
     rev = notes("teach", "show")["skill"]["revision"]
     s.write_bytes(md + b"\n")
     notes("teach", "write", "--input", "-", "--expect", rev, data="stale", error=True)
@@ -66,14 +66,14 @@ def trial(root):
 
     install("organize", "host B/plugin-1.0/skills/organize")
     r = notes("organize", "show")
-    assert r["global"]["text"] == "中文" and not r["skill"]["exists"]
+    assert r["global"]["text"] == "Use my language." and not r["skill"]["exists"]
     r = notes("organize", "show", TONGFLOW_NOTES_DIR=str(legacy), MY_SKILLS_HOME=str(base))
-    assert r["skill"]["text"] == "原有偏好" and not r["global"]["exists"]
+    assert r["skill"]["text"] == "Previous preference" and not r["global"]["exists"]
     notes("teach", "paths", TONGFLOW_NOTES_DIR="relative", error=True)
-    assert old_note.read_text(encoding="utf-8") == "原有偏好"
+    assert old_note.read_text(encoding="utf-8") == "Previous preference"
     print("PASS shared legacy directory, new directory precedence, no implicit migration")
-    notes("organize", "write", "--expect", "missing", "--input", "-", data="保留链接")
-    assert notes("organize", "show")["skill"]["text"] == "保留链接"
+    notes("organize", "write", "--expect", "missing", "--input", "-", data="Keep source links.")
+    assert notes("organize", "show")["skill"]["text"] == "Keep source links."
     assert notes("teach", "show")["skill"]["text"].encode("utf-8") == md+b"\n"
     other = str(profile / "second config")
     assert not notes("teach", "show", MY_SKILLS_HOME=other)["global"]["exists"]
@@ -85,22 +85,22 @@ def trial(root):
     print("PASS shared global, private per-skill notes, root override, package write guard")
 
     call("teach", "teach", "init", data=[
-        {"op":"format","name":"文本","basis":"approved","guidance":"用文本"},
-        {"op":"topic","id":"alpha","name":"话题"},
-        {"op":"event","kind":"question","topics":["alpha"],"text":"原话"},
-        {"op":"event","kind":"preference","topics":[],"text":"旧偏好"}])
+        {"op":"format","name":"Plain text","basis":"approved","guidance":"Use plain text."},
+        {"op":"topic","id":"alpha","name":"Limits"},
+        {"op":"event","kind":"question","topics":["alpha"],"text":"Why does Δx approach zero?"},
+        {"op":"event","kind":"preference","topics":[],"text":"Old preference"}])
     call("teach", "teach", "init", data=[], TEACH_HOME=str(installs["teach"]), error=True)
     library = Path(env["TEACH_HOME"])/"library"
     (library/"a.md").write_bytes(md)
     call("teach", "teach", "apply",data=[
-        {"op":"artifact","id":"a","path":"a.md","title":"习题","topics":["alpha"],
-         "format":"文本","events":[1]}])
+        {"op":"artifact","id":"a","path":"a.md","title":"Exercises","topics":["alpha"],
+         "format":"Plain text","events":[1]}])
     ledger = profile/"demo.organize.json"
-    (profile/"home.md").write_text("入口",encoding="utf-8")
+    (profile/"home.md").write_text("Index",encoding="utf-8")
     call("organize","collection","save",str(ledger),"--input","-",data={
-        "title":"集合","entry":"page","base":0,
+        "title":"Collection","entry":"page","base":0,
         "sources":{"doc":{"path":str(library/"a.md")}},
-        "outputs":{"page":{"path":"home.md","uses":{"doc":"来源"}}}})
+        "outputs":{"page":{"path":"home.md","uses":{"doc":"Source"}}}})
     call("organize","collection","save",str(installs["organize"]/"x.organize.json"),
          "--input","-",data={"base":0,"title":"X","entry":"p","outputs":{"p":{"ref":"abc"}}},error=True)
 
@@ -116,7 +116,7 @@ def trial(root):
         assert fingerprints() == before
         install(name, "other platform/2.0/" + name + "-alias")
     assert notes("teach","show")["skill"]["text"].encode("utf-8") == md+b"\n"
-    assert notes("organize","show")["skill"]["text"] == "保留链接"
+    assert notes("organize","show")["skill"]["text"] == "Keep source links."
     assert call("teach","teach","context","alpha")["artifacts"][0]["events"] == [1]
     assert not call("organize","collection","check",str(ledger))["affected"]
     assert fingerprints() == before
@@ -125,9 +125,9 @@ def trial(root):
     notes("teach","clear","--expect",notes("teach","show")["skill"]["revision"])
     assert not notes("teach","show")["skill"]["text"]
     c = call("teach","teach","context","alpha")
-    assert "旧偏好" not in str(c) and c["direct"][0]["text"] == "原话"
-    assert call("teach","teach","legacy-preferences")["historical_only"][0]["text"] == "旧偏好"
-    assert notes("organize","show")["skill"]["text"] == "保留链接"
+    assert "Old preference" not in str(c) and c["direct"][0]["text"] == "Why does Δx approach zero?"
+    assert call("teach","teach","legacy-preferences")["historical_only"][0]["text"] == "Old preference"
+    assert notes("organize","show")["skill"]["text"] == "Keep source links."
     print("PASS clearing personal preferences does not revive old evidence or affect another skill")
 
     future = profile/"future"/".teach"

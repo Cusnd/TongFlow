@@ -2,6 +2,8 @@
 
 Edit the canonical folders in [skills](skills). Keep each skill self-contained so it works when installed alone. Preserve the independence of teaching records, review materials, collection records and user notes. A change to a shared note convention should work identically in both copies of `scripts/notes.py`.
 
+Use English for bundled instructions, descriptions, examples and tool messages. Keep the English and Simplified Chinese READMEs in sync. Write prompts that follow the user's language and preserve original quotations, including when another language is requested for the deliverable.
+
 ## Verify a change
 
 Use Python 3.10+ for the runtime tests. The distribution check additionally uses PyYAML. Run it from a Git checkout after staging any new files you intend to ship.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Switched skill descriptions, instructions, example notes, guides and command-line messages to English. Kept English and Simplified Chinese READMEs.
+- Both skills follow the user's language for replies, questions and deliverables. A user can request a different language for a particular output. Original statements retain their wording.
+
 ## 0.1.0
 
 - Added Teach for ongoing lessons, a local history of learner feedback, and separate review materials.

@@ -1,56 +1,62 @@
-# 如何给出三版
+# Designing useful alternatives
 
-把设计工作留给 Agent。让人看得出自己选了以后将读到什么、会损失什么、哪些原件会受到影响。下面都是示意，可按上下文改写、组合或舍弃。
+Do the design work for the reader. Make clear what each choice would let them read, what they would give up and which originals it would affect. Adapt, combine or skip the examples below. Present the choices in the user's language.
 
-## 只问有用的问题
+## Ask only questions that change the work
 
-- 只有「帮我整理一下」时，利用当前上下文找出有价值的材料群。某个主题明显时可给出三种合理边界。出现多个独立主题时，可让用户直接从三个候选专题中选。若没有任何可用线索，问一条位置、项目或用途线索即可，不凭空编造候选。
-- 用户给定结构但没说明深度，就围绕深度设计选项。已指定「原件不动，按时间排，用 Markdown 做只含链接的索引」且范围明确时直接执行。
-- 结构、加工与范围影响彼此时，可以展示三份完整小样或三个可混搭方案。若选择范围会彻底改变组织逻辑，等边界明确再展示有意义的结构。用户授权自行决定时，自主设计。没有授权变动原件时使用原位方案。
-- 三个真实可行的方案优于三个程度形容词。明确哪一个最适合此人此时的用途并解释理由。只能做两种时诚实给两种。用户已经选完的事实不再问，紧接着继续做。
-- 优先调用 `functions.request_user_input_async`。部分环境提供 `request_user_input` 或 `message_user__request_user_input`，按实际接口传入问题、选项与描述。每个问题本身要能看懂，选项短且具体。必要的小样及取舍可先在对话中展示。推荐项第一，工具自带自由输入。预选、等待超时或用户只回答另一个问题都不代表授权。
+- For “please organize this,” look for relevant groups of materials in the conversation. If one topic stands out, propose three plausible boundaries. If several independent topics emerge, offer three candidate subjects. With no useful clues, ask for one location, project or intended use. Do not invent candidates.
+- If the user specified the structure but left depth open, focus on depth. If the scope is clear and they asked for a chronological Markdown index with links only and no file moves, proceed directly.
+- When scope, structure and rewriting depend on each other, show three small previews or three options the user can mix. If the scope would change the structure entirely, settle the boundary before designing that structure. Use judgment when asked to decide. Keep originals in place without permission to change them.
+- Offer three feasible plans with concrete differences. Explain which one best serves this reader now. If only two are viable, say so and show those two. Once the user has decided, continue without repeating questions.
+- Prefer `functions.request_user_input_async` where available. Other hosts may offer `request_user_input` or `message_user__request_user_input`. Adapt to the actual interface. Keep questions self-contained and options brief. Show any needed previews and tradeoffs in the conversation first. Put the recommendation first and allow free text. A preselected option, a timeout or an answer to a different question grants no permission.
 
-## 一个跨平台例子
+## Example across platforms
 
-假设用户在讨论新产品试用体验。本地有反馈截图与日志，Notion 有访谈与取舍，Drive 有汇总表和旧版原型。以下是可能的选项，实际提问要根据已见内容生成。不要把示例当作固定菜单。
+A user is discussing a new product trial. Local files hold screenshots and logs, Notion has interviews and decisions, and Drive has metrics and an older prototype. Design choices from actual findings. The following examples illustrate possibilities.
 
-**范围** 可以是一条具体的反馈、一组相关的用户问题、或从原型到上线的整个项目。边界应说清哪些信息进来或被排除。可以和移动权限一起提问，例如
+### Scope and moves
+
+A single report, a related group of user problems and the whole project have different boundaries. Say what each includes and excludes. Ask about moving originals alongside scope when helpful.
 
 ```json
 {
   "questions": [
     {
-      "title": "目前散落的内容主要围绕试用流程。这次哪些要一起整理？",
+      "title": "Most of these materials concern the trial experience. Which ones should go into this guide?",
       "options": [
-        "试用全流程，含访谈、截图和修订决定",
-        "只看首次登录卡住的问题，保留日志与复现证据",
-        "扩展到整个产品迭代，含旧原型及上线后的指标"
+        "The full trial, including interviews, screenshots and decisions",
+        "Only first sign-in failures, including logs and reproduction steps",
+        "The entire product iteration, including old prototypes and post-launch metrics"
       ]
     },
     {
-      "title": "允许移动哪些原件？Notion 和 Drive 中的共享内容会保留在原处。",
+      "title": "Which originals may I move? Shared Notion and Drive items will stay in place.",
       "options": [
-        "全部原位保留，通过新主页串联",
-        "只将本地试用截图移至当前项目的 evidence 目录",
-        "将本地截图和独立日志都归至 evidence，修复相关链接"
+        "Leave everything in place and link from the guide",
+        "Move only local trial screenshots to the project's evidence folder",
+        "Move local screenshots and standalone logs to evidence and repair links"
       ]
     }
   ]
 }
 ```
 
-**结构** 可用同一批材料做不同阅读入口。示例中的箭头是读者路径。
+### Reading structure
 
-| 方案 | 一眼能看懂的预览 | 取舍 |
-|---|---|---|
-| 跟着用户走 | 首次登录 → 设置 → 第一次成功 → 失败分支 | 适合改体验，技术原因分散在各环节 |
-| 跟着决策走 | 为什么改登录 → 证据 → 放弃的替代方案 → 验证结果 | 适合接手项目，快速查具体故障稍慢 |
-| 直接按症状查 | 验证码收不到 / 登录后空白 / 资料未保存 → 复现与原始日志 | 适合排障，项目演化需要另看 |
+The same evidence can support several ways through the guide.
 
-**加工深度与精度** 可以用相同一段材料做小样，让用户直观看到差别。
+| Approach | Reader's path | Tradeoff |
+| --- | --- | --- |
+| Follow the user | First sign-in → setup → first success → failure cases | Useful for improving the experience. Technical causes are spread across steps. |
+| Follow the decisions | Why sign-in changed → evidence → discarded options → verification | Helps a new teammate take over. Individual faults take longer to find. |
+| Look up symptoms | Missing code, blank screen or lost data → reproduction and logs | Fast for troubleshooting. The project history needs a separate view. |
 
-- 带注释的入口。保留访谈与截图原样，把人直接带到访谈段落和日志时间点。阅读成本来自按需打开原件。
-- 可直接阅读的问题说明。把同一问题的描述、图片、证据与处理状态写在一起，合并重复，保留有差别的原话与定位。
-- 保留证据的完整复盘。按因果与时间重写，核对不同版本和反例，正文区分已证实与推测，附录保留关键原话及证据映射。适合交接，制作更费时。
+### Depth and fidelity
 
-可以另做短而深入的版本。只有读过足够的材料才给出篇幅或用时估算，避免用编造的覆盖率或数量暗示已经完成盘点。
+Use the same excerpt to demonstrate the difference if it helps the reader choose.
+
+- **Annotated index.** Keep interviews and screenshots intact. Link to specific paragraphs and log timestamps. Readers open originals as needed.
+- **Issue guide.** Group each problem's reports, images, evidence and status together. Consolidate repetition while preserving distinct quotations and source locations.
+- **Evidence-based review.** Reconstruct the timeline and causes. Check versions and counterexamples. Distinguish findings from hypotheses. Preserve key quotations and evidence links in an appendix. Allow more preparation time for a handoff.
+
+A short guide can still go into depth. Estimate length or effort only once enough material has been inspected. Avoid implying an inventory is complete with invented counts or percentages.

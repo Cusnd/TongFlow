@@ -18,14 +18,14 @@ def rows(db, sql, args=()):
 def strings(value, label, allow_empty=False):
     if (not isinstance(value, list) or (not value and not allow_empty)
             or any(not isinstance(x, str) or not x.strip() for x in value)):
-        raise ValueError(f"{label} 应为字符串数组")
+        raise ValueError(f"{label} must be an array of strings.")
     return list(dict.fromkeys(value))
 
 
 def require_topic(db, key):
     row = db.execute("SELECT * FROM topics WHERE id=?", (key,)).fetchone()
     if not row:
-        raise ValueError(f"未知主题 ID {key!r}，请先用 find 或 tree 确认")
+        raise ValueError(f"Unknown topic ID {key!r}. Check it with find or tree.")
     return dict(row)
 
 
@@ -34,7 +34,7 @@ def lineage(db, key):
     seen = set()
     while key is not None:
         if key in seen:
-            raise ValueError(f"知识树出现循环，涉及 {key}")
+            raise ValueError(f"The topic tree contains a cycle involving {key}.")
         node = require_topic(db, key)
         path.append(node)
         seen.add(key)
@@ -45,7 +45,7 @@ def lineage(db, key):
 def topic(db, x):
     key = x["id"]
     if not re.fullmatch(r"[\w.-]+", key):
-        raise ValueError("主题 ID 请使用文字、数字、横线、下划线或点")
+        raise ValueError("Topic IDs may contain letters, digits, hyphens, underscores and periods.")
     if x["op"] == "topic":
         db.execute("INSERT INTO topics VALUES(?,?,?)", (key, x["name"], x.get("parent")))
         old_aliases = []
@@ -70,14 +70,14 @@ def remove_or_merge(db, x):
     if x["op"] == "remove":
         # Keep children. A node with evidence, artifacts or links needs an explicit decision.
         if db.execute("SELECT 1 FROM relations WHERE src=? OR dst=?", (old, old)).fetchone():
-            raise ValueError("主题有关联，先解除或合并")
+            raise ValueError("The topic is still referenced. Remove its links or merge it first.")
         db.execute("UPDATE topics SET parent=? WHERE parent=?", (node["parent"], old))
         db.execute("DELETE FROM topics WHERE id=?", (old,))  # FK protects events and artifacts.
         return old
 
     target = x["into"]
     if old in {n["id"] for n in lineage(db, target)}:
-        raise ValueError("不能合并到自己或自己的后代")
+        raise ValueError("Cannot merge a topic into itself or one of its descendants.")
     db.execute("UPDATE topics SET parent=? WHERE parent=?", (target, old))
     db.execute("INSERT OR IGNORE INTO aliases VALUES(?,?)", (target, node["name"]))
     db.execute("INSERT OR IGNORE INTO aliases SELECT ?,name FROM aliases WHERE topic=?", (target, old))
@@ -96,9 +96,9 @@ def remove_or_merge(db, x):
 
 def tag(db, entity, key, topics, allow_empty=False):
     if entity not in ("event", "artifact"):
-        raise ValueError("entity 应为 event 或 artifact")
+        raise ValueError("entity must be event or artifact.")
     if not db.execute(f"SELECT 1 FROM {entity}s WHERE id=?", (key,)).fetchone():
-        raise ValueError(f"未知 {entity} ID {key!r}")
+        raise ValueError(f"Unknown {entity} ID {key!r}.")
     values = strings(topics, "topics", allow_empty)
     for value in values:
         require_topic(db, value)
@@ -112,11 +112,11 @@ def event(db, x):
     if "at" in x:
         timestamp = datetime.fromisoformat(when.replace("Z", "+00:00"))
         if timestamp.tzinfo is None:
-            raise ValueError("at 应包含时区")
+            raise ValueError("at must include a time zone.")
         when = timestamp.astimezone(timezone.utc).isoformat(timespec="seconds")
     previous = x.get("supersedes")
     if previous is not None and not db.execute("SELECT 1 FROM events WHERE id=?", (previous,)).fetchone():
-        raise ValueError("指定的旧记录不存在")
+        raise ValueError("The record to supersede does not exist.")
     # text is stored exactly as received, including newlines and whitespace.
     cur = db.execute("INSERT INTO events(at,kind,text,context,supersedes) VALUES(?,?,?,?,?)",
                      (when, x["kind"], x["text"], x.get("context"), previous))
@@ -128,10 +128,10 @@ def local_resource(value, library, template=False):
         return value
     path = Path(value).expanduser()
     if not path.is_absolute():
-        raise ValueError("本地模板和原始资料请提供绝对路径")
+        raise ValueError("Use absolute paths for local templates and original sources.")
     path = path.resolve()
     if path.is_relative_to(library) or library.is_relative_to(path) or not path.exists():
-        raise ValueError("资源必须存在且与教学成品目录分离")
+        raise ValueError("The resource must exist and be separate from the study materials directory.")
     return str(path)
 
 
@@ -142,7 +142,7 @@ def resource(db, x, library):
     data = dict(previous) if previous else {"enabled": True}
     data.update(x)
     if "enabled" in x and not isinstance(x["enabled"], bool):
-        raise ValueError("enabled 应为布尔值")
+        raise ValueError("enabled must be a boolean.")
     if is_format:
         template = data.get("template")
         if template and (not previous or "template" in x):
@@ -164,15 +164,15 @@ def artifact(db, x, library):
     key = x["id"]
     old = db.execute("SELECT * FROM artifacts WHERE id=?", (key,)).fetchone()
     if bool(old) != (x["op"] == "revise"):
-        raise ValueError("artifact 仅新增成品，修改已有成品请用 revise 和原 ID")
+        raise ValueError("Use artifact for new materials. To update an existing artifact, use revise with its original ID.")
     data = dict(old) if old else {}
     data.update(x)
     if not db.execute("SELECT 1 FROM formats WHERE name=? AND enabled=1", (data["format"],)).fetchone():
-        raise ValueError("请使用已启用的教学形式")
+        raise ValueError("Choose an enabled format.")
     rel = Path(data["path"])
     path = (library / rel).resolve()
     if rel.anchor or ".." in rel.parts or not path.is_relative_to(library) or not path.is_file():
-        raise ValueError("path 应为 library 下已完成文件的相对路径")
+        raise ValueError("path must be relative to the library directory and point to a completed file.")
     stamp = now()
     db.execute("""INSERT INTO artifacts VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
                   title=excluded.title,path=excluded.path,format=excluded.format,updated=excluded.updated""",
@@ -182,7 +182,7 @@ def artifact(db, x, library):
         tag(db, "artifact", key, x["topics"])
     events = x.get("events", [])
     if not isinstance(events, list) or any(type(a) is not int for a in events):
-        raise ValueError("events 应为学习记录 ID 数组")
+        raise ValueError("events must be an array of learning record IDs.")
     db.executemany("INSERT OR IGNORE INTO artifact_events VALUES(?,?)", [(key, i) for i in events])
     return key
 
@@ -200,18 +200,18 @@ FIELDS = {
 
 def change(db, x, library):
     if not isinstance(x, dict) or x.get("op") not in FIELDS:
-        raise ValueError(f"未知操作，支持 {', '.join(FIELDS)}")
+        raise ValueError(f"Unknown operation. Supported operations include {', '.join(FIELDS)}.")
     op = x["op"]
     extra = set(x) - {"op"} - set(FIELDS[op].split())
     if extra:
-        raise ValueError(f"{op} 不接受字段 {sorted(extra)}")
+        raise ValueError(f"{op} does not accept fields {sorted(extra)}.")
     for k, v in x.items():
         if k in ("events", "topics", "aliases", "enabled", "supersedes"):
             continue
         if (k in ("parent", "template") and v is None) or (op == "retag" and k == "id"):
             continue
         if not isinstance(v, str) or not v.strip():
-            raise ValueError(f"{k} 应为非空字符串")
+            raise ValueError(f"{k} must be a nonempty string.")
     if op in ("topic", "edit"):
         return topic(db, x)
     if op in ("remove", "merge"):
@@ -220,7 +220,7 @@ def change(db, x, library):
         sql = ("INSERT OR IGNORE INTO relations VALUES(?,?,?)" if op == "link"
                else "DELETE FROM relations WHERE src=? AND kind=? AND dst=?")
         if x["src"] == x["dst"]:
-            raise ValueError("不支持主题与自身关联")
+            raise ValueError("A topic cannot link to itself.")
         db.execute(sql, (x["src"], x["kind"], x["dst"]))
         return x["src"]
     if op == "retag":
@@ -234,13 +234,13 @@ def change(db, x, library):
 
 def apply(db, ops, library, key=None):
     if not isinstance(ops, list) or not ops:
-        raise ValueError("输入应为非空 JSON 操作数组")
+        raise ValueError("Provide a nonempty JSON array of operations.")
     if key:
         digest = hashlib.sha256(json.dumps(ops, sort_keys=True).encode()).hexdigest()
         saved = db.execute("SELECT * FROM receipts WHERE key=?", (key,)).fetchone()
         if saved:
             if saved["digest"] != digest:
-                raise ValueError("同一批次 key 已用于不同操作")
+                raise ValueError("This batch key has already been used for different operations.")
             return {"replayed": True, "changes": json.loads(saved["result"])}
     result = []
     for i, x in enumerate(ops, 1):
@@ -248,7 +248,7 @@ def apply(db, ops, library, key=None):
             value = change(db, x, library)
             result.append({"op": x["op"], "id": value})
         except (ValueError, KeyError, TypeError) as exc:
-            raise ValueError(f"第 {i} 项操作失败，检查字段 {exc}") from exc
+            raise ValueError(f"Operation {i} failed. Check the field {exc}.") from exc
     if key:
         db.execute("INSERT INTO receipts VALUES(?,?,?)", (key, digest, json.dumps(result)))
     return {"changes": result}

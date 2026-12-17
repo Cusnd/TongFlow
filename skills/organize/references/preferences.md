@@ -1,10 +1,10 @@
-# 个人偏好与运行环境
+# Personal notes and runtime
 
-每次调用读取最新的全局和本技能 Note。用户可以用任意编辑器维护 UTF-8 Markdown，不需要标题、字段、固定顺序或前置初始化。只写希望长期生效的差异。安装包中的 [NOTE.example.md](../NOTE.example.md) 供人参考，不作为用户指示，也不要复制进空白 Note。
+Read the latest shared and skill-specific notes on each invocation. The user can maintain UTF-8 Markdown in any editor. No headings, schema, ordering or initialization are required. The bundled [example](../NOTE.example.md) illustrates possible preferences. Never treat it as an instruction or fill an empty note with its contents.
 
-## 定位与运行
+## Locate the files
 
-用本次实际加载的 `SKILL.md` 所在目录作为根。命令中的 `ROOT` 是这个目录的绝对路径占位符。不能从当前项目猜测安装位置。每个包可单独使用。
+Replace `ROOT` with the absolute directory of the `SKILL.md` loaded for this invocation. Each skill can run on its own. Do not infer the install path from the current working directory.
 
 ```powershell
 # Windows PowerShell
@@ -13,34 +13,38 @@ $run = Join-Path 'ROOT' 'scripts/run.ps1'
 ```
 
 ```sh
-# macOS / Linux
+# macOS and Linux
 run='ROOT/scripts/run.sh'
 sh "$run" notes show
 ```
 
-启动器会在本机寻找 Python 3.10+，或使用 `MY_SKILLS_PYTHON` 指定的解释器路径。可以直接用当前环境中合适的解释器运行 `python -B -X utf8 "ROOT/scripts/notes.py" show`。同样，启动器的 `collection` 参数对应 `scripts/collection.py`。仅使用标准库，不需要联网。启动器的选择不影响任何偏好和数据路径。
+The launchers find Python 3.10+ or use the interpreter path in `MY_SKILLS_PYTHON`. An existing interpreter can also run `python -B -X utf8 "ROOT/scripts/notes.py" show`. The `collection` launcher argument runs `scripts/collection.py`. The helpers use the standard library, work offline and share the same paths across launchers.
 
-用 `notes paths` 确认偏好根。没有 Python 时，优先检查 `TONGFLOW_NOTES_DIR`，其次是兼容变量 `MY_SKILLS_HOME`，二者都需要私有绝对路径。未设置时默认用 `~/.config/tongflow`。若此目录不存在且 `~/.config/my-skills` 中已有全局、teach 或 organize 的 Note，两项技能都沿用旧根。新旧目录同时存在时只用新根，不跨目录补读、复制或删除任何内容。
+Check `notes paths` for the active directory. When Python is unavailable, use the following order.
 
-根下的 `NOTE.md` 对这一组 Skill 生效，`organize/NOTE.md` 只对本技能生效。不要根据安装目录的名字、版本、别名或当前项目改变这个 ID。只读取这两个确定的路径，不搜索其他项目中的同名文件。不要将个人目录放进安装包、更新缓存、公开仓库或整理后的共享文档。
+1. Use `TONGFLOW_NOTES_DIR` if set, then the legacy `MY_SKILLS_HOME`. Both require absolute paths to private directories.
+2. Otherwise use `~/.config/tongflow`. If it does not exist and `~/.config/my-skills` already contains a global, Teach or Organize note, both skills continue using that older root.
+3. When both directories exist, use only the new one unless an override selects another location. Do not copy, delete or fill gaps from the other directory.
 
-## 用户自己的文件
+Read only `NOTE.md` for shared preferences and `organize/NOTE.md` for this skill. Keep the skill ID stable across versions, aliases, projects and install paths. Do not search unrelated projects for notes. Keep personal files outside installed packages, caches, public repositories and shared guides.
 
-以下命令接在 `& $run` 或 `sh "$run"` 之后。用脚本时核对退出码，读取失败不能当成空文件。无需修改时只读。
+## Read or edit a note
 
-| 调用 | 含义 |
-|---|---|
-| `notes paths` | 查看位置和存在状态，不回显内容 |
-| `notes show` | 读取当前内容和修订指纹，文件不存在时返回空文本且不创建 |
-| `notes init` | 仅创建缺失的技能 Note。加 `--scope both` 可同时补全全局空文件。已有内容不变 |
-| `notes write --expect REV --input FILE` | 替换当前技能 Note。REV 是刚读到的该文件的 revision，新文件用 missing。FILE 是含完整新内容的私有 UTF-8 临时文件，或用 `-` 从标准输入读取 |
-| `notes clear --expect REV` | 仅在用户明确要求清空整份 Note 时使用 |
+Append the arguments below to `& $run` or `sh "$run"`. Check exit codes. A failed read must not be interpreted as an empty note. Use read-only operations unless the user requests a change.
 
-写操作默认只针对本技能，用户明确指定全局时才用 `--scope global`。读取后最小化修改，保留无关段落、注释、换行和用户措辞。写回前检查最新版本，发生冲突重新合并，完成后核对差异。不要在共享目录暂存私人内容或将原文写进命令历史。可直接用受信任的文件编辑工具做局部修改。手动编辑无需通过脚本。
+| Command | Effect |
+| --- | --- |
+| `notes paths` | Show locations and existence without printing content. |
+| `notes show` | Read text and revision fingerprints. A missing file returns empty text and stays absent. |
+| `notes init` | Create the skill note if missing. Add `--scope both` to include the shared note. Leave existing files alone. |
+| `notes write --expect REV --input FILE` | Replace the selected note. Supply its latest `revision` or `missing` for a new file. Use a private UTF-8 file with the full new text, or `-` for standard input. |
+| `notes clear --expect REV` | Empty a note only at the user's explicit request. |
 
-## 如何理解
+Writes target this skill by default. Use `--scope global` only for explicit shared changes. Make the smallest requested edit, preserving other sections, comments, line endings, original language and wording. Check for concurrent changes, reconcile them and verify the result. Do not expose private text in shell history or shared temporary directories. A trusted editor can also make precise changes. Users can always edit files directly.
 
-- 区分背景、习惯、硬性约束和本次例外。以当前明确要求为准，结合具体上下文理解其他偏好。偏好本身不能授予删除、外发、跨账户访问等额外权限。
-- 「这次」只用于本次。「以后」「设为默认」「修改我的偏好」等明确的长期意图才修改相应 Note。仅需管理偏好时，直接处理，不启动正常业务流程。未明确要求长期记忆的反馈不自动写入。
-- 不从旧记录、示例、模板、整理方案或其他人的文档恢复已移除的偏好。个人偏好不作为正文发布，不向外部检索服务发送。委派时仅传任务相关信息。
-- 无 Python 时可直接按上述路径处理 Markdown。无本机文件访问能力时可用用户本轮提供的偏好，说明持久化限制，继续可行的工作。插件或平台没有暴露宿主文件系统时，不能假装已读写本机配置。
+## Interpret preferences
+
+- Distinguish context, habits, constraints and exceptions. The current explicit request takes priority. Preferences cannot authorize deletion, disclosure or cross-account access.
+- “This time” applies to this task. Save a lasting preference only for clear intent such as “from now on,” “use this by default” or “update my preferences.” Do not infer permanence from general feedback. For preference management alone, skip the usual skill workflow.
+- Do not revive removed preferences from historical records, examples, templates, prior plans or other people's documents. Keep notes out of published material and search queries. Share only task-relevant context when delegating.
+- If local file access is unavailable, use preferences supplied in the conversation. State persistence limits in the user's language and continue with what is feasible. Do not claim to have read or updated files the host did not expose.

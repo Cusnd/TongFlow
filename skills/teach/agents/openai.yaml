@@ -1,4 +1,4 @@
 interface:
-  display_name: "Teach · 个人教学与复习"
-  short_description: "结合你的提问和反馈在对话中直接讲解，同时深入查证并制作长期复习资料"
-  default_prompt: "用 $teach 在这里直接教我这个主题，同时按我认可的形式制作一份可独立复习的资料。"
+  display_name: "Teach"
+  short_description: "Learn through examples and keep study materials for later"
+  default_prompt: "Use $teach to explain this topic in my language and prepare a standalone study guide in a format I approve."

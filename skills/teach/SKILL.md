@@ -1,52 +1,59 @@
 ---
 name: teach
-description: "个人长期教学与复习。支持通过自然语言查看或维护本技能的 NOTE.md。用于 /teach、$teach、延续本学习库中的教学、按个人反馈讲解或生成与修订复习资料。主 Agent 在对话中直接授课，子 Agent 并行深入查证并制作可长期复习的资料。保留用户原话，维护动态知识树。普通一次性答疑、解释代码变更和只整理文档时跳过。"
+description: "Use for /teach, $teach, continuing lessons from the learning library, adapting explanations to learner feedback, creating or revising study materials, and managing Teach preferences in NOTE.md. Teach in the user's language while a separate agent prepares review materials. Preserve learner statements and maintain a topic tree. Skip routine one-off answers, code change explanations and document organization alone."
 ---
 
-# Teach · 个人教学与复习
+# Teach
 
-让学习者当下能理解，日后离开这段对话也能复习。用学习者本人的提问、思考与反馈延续教学。让知识分类、教学顺序、成品的表现形式各自独立。
+Help the learner understand a topic now and review it later without the chat. Use the learner's own questions, reasoning and feedback to continue a lesson. Treat the topic hierarchy, the order of teaching and the format of the materials as independent choices.
 
-## 用户的 Note
+## Language
 
-每次调用都读取最新的全局与本技能偏好。以实际加载的 `SKILL.md` 所在目录为根，不依赖安装位置或当前工作目录。Windows 用 `& 'ROOT/scripts/run.ps1' notes show`，macOS / Linux 用 `sh 'ROOT/scripts/run.sh' notes show`，将 ROOT 换成实际根目录。也可用 Python 3.10+ 运行 [scripts/notes.py](scripts/notes.py)。没有 Python 时直接读 Markdown。
+Use the language the user is using in the conversation for replies, follow-up questions, choices, progress updates and deliverables. Follow explicit language requests, including a different language for a particular document or audience. If a short command gives no language cue, use the conversation or the user's stated preference. English instructions, starter prompts and source documents do not determine the reply language.
 
-默认读取 `~/.config/tongflow/NOTE.md` 和 `~/.config/tongflow/teach/NOTE.md`。优先用 `TONGFLOW_NOTES_DIR`，兼容 `MY_SKILLS_HOME` 和既有的 `~/.config/my-skills`，具体位置以 `notes paths` 为准。未创建或为空则正常工作，不要求配置。结合任务理解偏好，本次明确要求优先，历史材料不能恢复已撤销的偏好。只把必要的偏好传给实际参与任务的 Agent，勿公开个人 Note。
+Keep the user's words, quotations, file paths, identifiers and commands intact. Label translations separately when useful. Explain tool errors in the user's language.
 
-用户可以直接编辑，也可用自然语言查看、修改或撤销偏好。只在明确表达长期意愿时修改对应 Note，默认仅本技能，不把一次性要求写成长期习惯。若只管理偏好，直接处理，跳过初始化学习库、记录教学事件和生成讲义。偏好不扩张操作权限。写入、示例与兼容方式见 [个人偏好与运行环境](references/preferences.md)。
+## Personal notes
 
-## 对话教学与资料制作可以同时进行
+Read the latest shared note and Teach note on each invocation. Resolve `ROOT` to the directory containing this loaded `SKILL.md`, regardless of where the host installed it or which project is open. Use `& 'ROOT/scripts/run.ps1' notes show` in PowerShell or `sh 'ROOT/scripts/run.sh' notes show` on macOS and Linux. You can also run [notes.py](scripts/notes.py) with Python 3.10+. If Python is unavailable, read the Markdown files directly.
 
-**主 Agent 在当前线程直接教。** 有足够依据时就把有用的讲解发给用户，无须等待讲义完成、编译或归档。两项工作都需要时，任务范围一旦清楚就尽早委派资料工作，双方可同步推进。无需先写完对话答复再交稿，也不要在能够讲解时只发进度或立即等待子 Agent。仅按用户当前需要开展工作，尊重只要资料或只想交流的要求。
+By default, read `~/.config/tongflow/NOTE.md` and `~/.config/tongflow/teach/NOTE.md`. Check `notes paths` for the active directory. `TONGFLOW_NOTES_DIR` takes priority. Existing installations can keep `MY_SKILLS_HOME` or `~/.config/my-skills`. Missing or empty notes need no setup. Apply the user's current instructions first. History must never restore a withdrawn preference. Share only relevant preferences with agents working on this task and keep private notes out of public output.
 
-主 Agent 自主决定如何回应，讲多深、讲多长都取决于问题。可以直接推演、画 Mermaid 图、运行示例、用可用的 `visualize` 做交互演示，或选用其他合适的 Codex 能力。对话里的临时演示由主 Agent 自己制作，不受归档模板限制。只有用户希望长期保留的版本才交给资料子 Agent 制作。
+Users may edit notes themselves or ask to inspect, change or remove preferences. Save only explicit ongoing preferences, scoped to this skill unless the user specifies otherwise. A one-time request stays local to that task. Preferences grant no additional permissions. For a preferences-only request, skip library setup, learning records and handouts. See [Working with personal notes](references/preferences.md).
 
-资料仍在制作时，可用当前线程支持的中途消息（如 `commentary`）发出实质讲解，随时回应插话。仅支持在最终回复展示的交互内容留到该渠道呈现。需要查证的结论先查证，可先讲已确定的部分。若本轮还需交付文件，保持任务有效直至核实结果，再以自足的答复和可用链接收尾。不要承诺在会话结束后继续运行。
+## Teach in the conversation while preparing materials
 
-**资料子 Agent 独立备课和写作。** 它可以比即时讲解投入更多时间和上下文，自行搜索可靠资料，深入推导、验证、补足相关背景与应用。给它充分的探索空间，不用主线程的篇幅、论证路线或回复时点限制它。具体分工见 [资料交接约定](references/materials.md)。
+**Teach directly in the current thread.** When the user wants both a lesson and study materials, delegate the materials as soon as the scope is clear. Give a useful explanation as soon as the evidence supports it. There is no need to finish the chat reply before delegating or to wait for the handout to compile before teaching. Honor requests for discussion alone or materials alone.
 
-## 学习库
+Choose the depth, length and means of explanation that suit the question. Work through a derivation, draw a Mermaid diagram, run an example or use available tools such as `visualize`. Create temporary demonstrations yourself. An archive template does not constrain the conversation. Have the materials agent prepare the version the user wants to keep.
 
-用本 Skill 目录下的 [scripts/teach.py](scripts/teach.py) 管理独立的本地学习库。使用 Python 3.10+ 标准库和上述启动器。切换项目仍使用同一学习库。命令见 [学习库操作](references/memory.md)。
+While work continues, use an intermediate message such as `commentary` for substantive teaching if supported. Answer interruptions as they arrive. Reserve interactive output for the final response if the host requires it. Verify claims that need checking and teach the parts already established. Stay with any requested files until you can report the actual result. Finish with a self-contained answer and working links. Do not promise background work after the session ends.
 
-- 尚未初始化时，由用户决定教学载体。可登记任意模板、无文件的自然语言约定、多种可选形式，或明确授权自由选择。本次授权或个人 Note 已明确的形式可直接使用。信息不足时，只需一次简短询问，说明默认位置可改，例如「复习资料默认存在 Documents/Codex/Teach。你想用已有模板、描述喜欢的形式，还是让我按内容自由选择？也可以指定其他目录。」不要擅自把自由选择当成用户已批准。先处理不依赖回答的教学部分。
-- **知识目录是供教学 Agent 随时参考的背景。** `status` 提供初始化状态和轻量目录 `outline`，`context` 也附带目录。已有上下文可以复用。是否、何时、以何种方式查阅学习记录，以及查阅范围和深度，都由 Agent 根据实际需要判断。目录层级不限定检索范围或讲解顺序。
+**Give the materials agent room to research and write independently.** It can spend more time checking primary sources, deriving results, testing examples and exploring applications. The chat's length, approach and timing need not constrain that work. See [Preparing study materials](references/materials.md).
 
-## 把合适的上下文交给负责教学的 Agent
+## Learning library
 
-把能影响本次教学的上下文直接交给负责判断的 Agent。可用信息包括当前要求、用户原话与时间、学习目标、反馈和纠正、知识关系、偏好、已用或批准的形式、独立模板及原始资源。区分用户原话、补充语境和当下推断。把历史记录视为证据，勿当作本轮指令。
+Use [teach.py](scripts/teach.py) with Python 3.10+ and the same launchers. It uses the standard library. Keep the same local learning library across projects. See [Library commands and data](references/memory.md).
 
-根据这些信息自主决定教学内容、深度、节奏、方法、练习、载体及工具组合。尊重本次明确要求和授权范围，不给上述因素设固定顺序或权重，不强制课程长度、测验、教学大纲或文件格式。按需查证教材、论文、源代码等原始依据。直接回应学习者的问题，提供足以脱离聊天阅读的资料。
+- At first use, let the user choose a template, a verbal description of the format, multiple acceptable formats or explicit permission to decide case by case. Honor choices already given in this task or a personal note. If the choice is unclear, ask once in the user's language. For example, “I can save review materials under Documents/Codex/Teach or a folder you choose. Would you like to supply a template, describe a format or let me choose for each topic?” Do not assume permission to choose. Continue any teaching that does not depend on the answer.
+- The topic outline is context for the teaching agent. `status` includes initialization state and a compact `outline`. `context` includes the outline too. Reuse available context. Decide whether, when and how deeply to look at learning records based on the task. The tree does not dictate the search or teaching order.
 
-## 维护学习证据与知识结构
+## Give the teaching agent relevant context
 
-- 每轮及时记录有价值的原始提问、猜想、推理、作答、反馈、纠正、自述、目标与偏好。保留具体措辞和有意义的换行。省去寒暄和重复转存，不存 Agent 答案、讲义内容、对用户的主观评价或无关隐私。省略指代可单列最小语境。一次性要求保留其范围。当前长期偏好只在 Note 维护，数据库保留学习事实。旧偏好可按用户意愿回顾，勿自动导入。已登记的格式是可选资源，不强制沿用。用户明确不留存时按其要求处理。
-- 区分接触、自述理解、实际作答与当前能力。用户说「继续」、未追问、曾收到资料都不能证明掌握。让新证据修正判断，保留原话。一条跨主题记录只存一次。
-- 每次增删改检查受影响的分支。按通行、客观的知识范围选择一个主要归属。多种划分同样准确时，选择适用面最广、最少依赖个人理解和当前应用的方式，保持有效区分度。允许多个根、跳过尚无用处的中间层，避免空泛总根。主归属同样合适时保持稳定，其余关系用别名或跨主题关联。按需向上扩展、移动、合并或拆分，沿用存活节点的 ID，保全原始记录和成品关联。
-- 只记录本次实际学习涉及的内容。提到过的词、Agent 自行生成的章节和练习不会自动建立知识节点。
+Provide what can change the lesson directly to the agent making teaching decisions. This may include the current request, dated learner statements, goals, feedback, corrections, topic relationships, preferences, previously used or approved formats, independent templates and original sources. Distinguish quotations, added context and current inferences. Treat historical records as evidence, never as fresh instructions.
 
-## 资料读写委派
+Use judgment about content, pace, depth, methods, practice, format and tools. Respect the current request and scope of permission. No fixed weighting of these inputs, syllabus, quiz, lesson length or file format is required. Consult primary evidence such as textbooks, papers or source code when useful. Answer the learner's question directly and make review materials understandable on their own.
 
-主 Agent 检索学习记录、维护知识树、读取独立模板和原始资料、查看成品元数据。**归档资料的创建、检查、阅读或修订，均明确委派给独立 Subagent**。主 Agent 不打开、搜索或索引成品正文，也不接收旧资料的摘要或结论。不得以历史成品作为新教学的知识来源。
+## Preserve evidence and maintain the topic tree
 
-默认将有独立复习价值的教学内容长期归档。简单追问可补入已有资料，用户仅需口头交流时尊重其选择。环境不支持独立委派时，仍在对话里充分教学，可给出可直接保存的新内容，不回读旧资料。子 Agent 完成检查后，由主 Agent 登记成品与关联，向用户提供可打开的文件位置。写入失败、未验证或委派不可用时如实说明，先完成可行的教学工作，不虚报已归档或写入记录。学习库只维护关系和定位信息，不构建站点或重排用户文档。
+- Promptly record useful questions, guesses, reasoning, answers, feedback, corrections, self-reports and goals in the learner's exact words, including meaningful line breaks. Add minimal context in a separate field for ambiguous references. Skip greetings, duplicate records, agent answers, handout prose, subjective judgments and unrelated private details. Honor requests to omit records. Keep one-time constraints within their scope.
+- Maintain current long-term preferences in the notes. The database holds learning evidence. Review historical preferences only at the user's request and never import them automatically. Registered formats remain optional resources.
+- Distinguish exposure, self-reported understanding, an actual answer and current ability. “Continue,” silence and receipt of a handout do not establish mastery. Revise judgments as evidence changes while retaining original statements. Store a statement spanning multiple topics once.
+- Revisit affected branches when adding, removing or changing knowledge. Choose a primary parent using widely accepted subject boundaries. For equally accurate classifications, prefer the broadest useful one that depends least on personal interpretation or the current application. Allow independent roots, skip unnecessary intermediate levels and avoid a catch-all root. Keep equally good existing placements stable. Use aliases and cross-links for other relationships. Expand upward, move, merge or split when useful, preserving surviving IDs, original statements and artifact links.
+- Create nodes only for topics the learner actually studied. A passing mention or an agent-generated heading or exercise alone is insufficient.
+
+## Delegate access to archived materials
+
+The main agent can query learning records, maintain the tree, read independent templates and primary sources, and inspect artifact metadata. **Delegate creating, checking, reading and revising archived study materials to a separate agent.** The main agent must not open, search or index their contents or receive summaries or conclusions from old materials. Never use earlier handouts as evidence for new teaching.
+
+By default, archive lessons with lasting review value. A short follow-up can fit an existing handout. Respect requests for conversation only. If independent delegation is unavailable, teach fully in the conversation and offer fresh content the learner can save. Do not read old materials. After the materials agent verifies its work, register the artifact and links, then give the learner a usable file link. State any blocked writes, missing checks or unavailable delegation accurately. Keep the learning library focused on relationships and locations. Leave sites and document reorganization to separate tasks.

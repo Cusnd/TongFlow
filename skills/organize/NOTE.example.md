@@ -1,5 +1,7 @@
-我经常隔几个月才回来打开一个项目，希望第一眼看到现在的决定和还没解决的问题。
+# How I use a collection
 
-我自己的观点尽量保留原话。几次修改方向时，帮我留住改变主意的依据。
+I often return to a project after several months. Start the home page with current decisions and open questions.
 
-通常把原件留在原处，通过一个简洁的主页组织阅读。
+Keep my opinions in my own words where possible. When the project changes direction, keep the evidence that led to each change.
+
+I usually prefer to leave the originals in place and link them from a short guide.

@@ -2,7 +2,7 @@
 
 # TongFlow
 
-[简体中文](README.zh-CN.md) · [Installation and updates](docs/installation.md) · [Personal notes](docs/preferences.md) · [MIT](LICENSE)
+[Simplified Chinese](README.zh-CN.md) · [Installation and updates](docs/installation.md) · [Personal notes](docs/preferences.md) · [MIT](LICENSE)
 
 Two independent agent skills for learning a subject over time and making scattered documents useful again. Install either skill on its own or get both in one plugin.
 
@@ -56,8 +56,12 @@ Ask Teach to “use a small numerical example before introducing notation from n
 
 All three notes are optional. Existing users can keep their [previous paths](docs/preferences.md). Personal notes, the learning database and project records live outside the plugin. Keep them in private locations that your agent can access. Sharing data between machines requires your own sync or backup.
 
+## Language
+
+Teach and Organize reply, ask questions and create materials in the language you use. You can choose another language for a specific output. For example, you can discuss a lesson in Spanish and ask for an English study guide. The skills keep your original words and notes in their original language.
+
 ## What the host provides
 
-The instructions are written in Chinese. You can ask for output in your preferred language. Tool access, delegation, network access and connectors depend on your host. Installing the plugin grants no access to Notion, Google Drive or other accounts. Review what you share with an agent, including any local notes it reads.
+Tool access, delegation, network access and connectors depend on your host. Installing the plugin grants no access to Notion, Google Drive or other accounts. Review what you share with an agent, including any local notes it reads.
 
 [Examples](docs/examples.md) · [Contributing and tests](CONTRIBUTING.md) · [Changes](CHANGELOG.md)

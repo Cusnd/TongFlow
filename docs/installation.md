@@ -1,6 +1,6 @@
-# Installation and updates · 安装与更新
+# Installation and updates
 
-[English overview](../README.md) · [中文首页](../README.zh-CN.md)
+[English overview](../README.md) · [Simplified Chinese overview](../README.zh-CN.md)
 
 Pick one channel per environment. Keep directory names intact when copying skills. Use Python 3.10+ for notes and persistent storage. The Python helpers have no third-party runtime dependencies.
 
@@ -51,9 +51,9 @@ agy plugin list --json
 
 For a local checkout, run `agy plugin validate --strict .` and `agy plugin install .` from its root. To change versions, back up any local edits to the installed scripts, uninstall with `agy plugin uninstall tongflow`, then install the desired checkout. Check the reported version and the names of both skills.
 
-## Troubleshooting · 常见问题
+## Troubleshooting
 
-- **Duplicate names / 重复出现** — Keep either the plugin or the direct installation. 同时出现 `teach` 和 `tongflow:teach` 时，先核对来源，再移除不需要的安装。其他插件也可能提供同名功能。
-- **Python** — Set `MY_SKILLS_PYTHON` to an absolute interpreter path if automatic discovery fails. PowerShell 无法运行启动脚本时，可直接使用 `python -B -X utf8 skills/teach/scripts/notes.py paths`。请从源码根目录运行，或换成实际安装路径。
-- **Missing data / 找不到数据** — Confirm the account, environment and [personal paths](preferences.md) before initializing another library. 切换宿主时先看它能访问哪些目录，不要重建或覆盖旧库。
-- **No marketplace command / 没有市场命令** — Check `codex plugin --help` or `agy plugin --help`. If your host lacks plugin support, install the individual skills using npx.
+- **Duplicate names.** Keep either the plugin or the direct installation. If you see both `teach` and `tongflow:teach`, check their sources before removing anything. Other plugins can also provide a skill with the same name.
+- **Python.** Set `MY_SKILLS_PYTHON` to an absolute interpreter path if automatic discovery fails. If PowerShell cannot run the launcher, run `python -B -X utf8 skills/teach/scripts/notes.py paths` from the repository root or adjust the path for your installation.
+- **Missing data.** Confirm the account, environment and [personal paths](preferences.md) before initializing another library. When you change hosts, first check which directories the new host can access. Keep the old library intact.
+- **No marketplace command.** Check `codex plugin --help` or `agy plugin --help`. If your host lacks plugin support, install the individual skills using npx.

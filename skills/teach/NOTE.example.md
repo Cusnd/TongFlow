@@ -1,9 +1,9 @@
-# 我喜欢怎样学习
+# How I like to learn
 
-能讲清楚为什么这样做时，请多讲一点背后的动机。看到公式时，我常常想知道每一项从哪里来。
+When a method has a clear motivation, explain why you chose it. In formulas I often want to know where each term came from.
 
-## 数学和编程
+## Mathematics and programming
 
-数学推导可以严谨一些。编程时我喜欢先看到能运行的小例子，再讨论边界条件。
+Give rigorous mathematical derivations. When teaching programming, start with a small runnable example and then discuss edge cases.
 
-复习资料我喜欢用 Markdown。遇到动态过程，可以把演示单独做成 HTML。
+I prefer Markdown study guides. For a process that changes over time, you can add a separate interactive HTML demonstration.

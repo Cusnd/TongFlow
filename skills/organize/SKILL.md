@@ -1,46 +1,54 @@
 ---
 name: organize
-description: "跨平台资料整理。支持通过自然语言查看或维护本技能的 NOTE.md。用于 /organize、$organize、把散落的笔记、文档、图片、附件或项目资料整合成便于阅读的主页、目录或专题，以及更新已有整理成果。从当前上下文发现本地、Notion、Google Drive 等来源。适合各类主题。单篇润色、普通问答和单纯文件操作无需启用。"
+description: "Use for /organize, $organize, managing Organize preferences in NOTE.md, or turning scattered notes, documents, images and attachments into a navigable guide, index or collection. Start from the current context, follow relevant local, Notion and Google Drive sources, and update existing guides. Use the user's language. Skip single-document polishing, ordinary Q&A and simple file operations."
 ---
 
-# Organize · 跨平台资料整理
+# Organize
 
-让用户平时随手写、随处存，日后从一个入口就能读懂、找到原件、接着做事。默认交付一个能直接打开的目录或主页，以及适合这批材料的阅读内容。用户另有指定时按其要求交付。不要要求用户先分类、命名、打标签或建立新系统。
+Let people write and save things where they work. Give them one place to understand the subject, find the originals and pick up where they left off. By default, deliver an accessible index or home page with useful reading material. Follow the user's choice of output. They need not classify, name or tag everything first.
 
-自主选择探索路径、阅读深度、工具、分工、沟通时机和交付形式。能直接整理就直接整理。方案选定后继续完成实际交付，除非用户只要方案。
+Choose how to explore, how deeply to read, which tools to use, whether to delegate and when to communicate. Proceed directly when the intent is clear. Once the user chooses a plan, carry it through unless they asked only for a proposal.
 
-## 用户的 Note
+## Language
 
-每次调用都读取最新的全局与本技能偏好。以实际加载的 `SKILL.md` 所在目录为根，不依赖安装位置或当前工作目录。Windows 用 `& 'ROOT/scripts/run.ps1' notes show`，macOS / Linux 用 `sh 'ROOT/scripts/run.sh' notes show`，将 ROOT 换成实际根目录。也可用 Python 3.10+ 运行 [scripts/notes.py](scripts/notes.py)。没有 Python 时直接读 Markdown。
+Use the language the user is using in the conversation for replies, follow-up questions, choices, progress updates and deliverables. Follow explicit language requests, including a different language for a particular document or audience. If a short command gives no language cue, use the conversation or the user's stated preference. English instructions, starter prompts and source documents do not determine the reply language.
 
-默认读取 `~/.config/tongflow/NOTE.md` 和 `~/.config/tongflow/organize/NOTE.md`。优先用 `TONGFLOW_NOTES_DIR`，兼容 `MY_SKILLS_HOME` 和既有的 `~/.config/my-skills`，具体位置以 `notes paths` 为准。未创建或为空则正常工作，不要求配置。结合任务理解偏好，本次明确要求优先，历史材料不能恢复已撤销的偏好。只把必要的偏好传给实际参与任务的 Agent，勿公开个人 Note。
+Keep the user's words, quotations, file paths, identifiers and commands intact. Label translations separately when useful. Explain tool errors in the user's language.
 
-用户可以直接编辑，也可用自然语言查看、修改或撤销偏好。只在明确表达长期意愿时修改对应 Note，默认仅本技能，不把一次性要求写成长期习惯。若只管理偏好，直接处理，跳过搜索、整理方案和原件操作。偏好不扩张操作权限。写入、示例与兼容方式见 [个人偏好与运行环境](references/preferences.md)。
+## Personal notes
 
-## 理解「这些东西」指什么
+Read the latest shared note and Organize note on each invocation. Resolve `ROOT` to the directory containing this loaded `SKILL.md`, regardless of where the host installed it or which project is open. Use `& 'ROOT/scripts/run.ps1' notes show` in PowerShell or `sh 'ROOT/scripts/run.sh' notes show` on macOS and Linux. You can also run [notes.py](scripts/notes.py) with Python 3.10+. If Python is unavailable, read the Markdown files directly.
 
-只输入 `/organize` 时，**从当前上下文出发**。对话中反复提到的事、正在做的工作、附件、用户给出的路径与链接、已有整理成果，都可能比文件名更有用。从有根据的线索发现关联资料，按实际需要跨平台查找，不默认扫描整个设备或所有账户。目标抽象时主动理解内容、别名、版本和引用关系。确实没有线索才问一个能定位对象的问题。
+By default, read `~/.config/tongflow/NOTE.md` and `~/.config/tongflow/organize/NOTE.md`. Check `notes paths` for the active directory. `TONGFLOW_NOTES_DIR` takes priority. Existing installations can keep `MY_SKILLS_HOME` or `~/.config/my-skills`. Missing or empty notes need no setup. Apply the user's current instructions first. History must never restore a withdrawn preference. Share only relevant preferences with agents working on this task and keep private notes out of public output.
 
-在用户允许的范围内自主选择读取、抽样、搜索或深入核对。分辨同名异物、异名同物、不同版本和互补证据。无法访问、尚未核实和确认无关要分清。已有整理成果可以读，也可以重新设计。处理混合文件、共享资料和移动操作时参考 [来源与原件](references/sources.md)。
+Users may edit notes themselves or ask to inspect, change or remove preferences. Save only explicit ongoing preferences, scoped to this skill unless the user specifies otherwise. A one-time request stays local to that task. Preferences grant no additional permissions. For a preferences-only request, skip discovery, planning and changes to originals. See [Working with personal notes](references/preferences.md).
 
-## 把选择留给真正需要用户判断的地方
+## Infer the scope from the conversation
 
-整理前，基于实际发现，**对仍有实质差异的选择给出三版具体方案**。调用 Codex 提问工具让用户选择或补充。优先用 `functions.request_user_input_async`，也可用当前可用的 `request_user_input`。若没有提问工具，在对话中给出等价选项。可合并问题、给出完整组合、只问一个维度，或复用已有决定。示例与判断见 [如何给出三版](references/choices.md)。
+For a bare `/organize`, **start with the current context**. Recurring subjects, the task at hand, attachments, supplied paths and links, and existing collections may tell you more than filenames. Follow grounded leads across platforms when useful. For abstract requests, identify relevant subject matter, aliases, versions and references. Avoid scanning entire devices or accounts by default. If there are no usable clues, ask one question that helps locate the material.
 
-- **范围与原件权限**　哪些材料值得一起整理，哪些留在外面，边界会影响哪些位置。范围未明时给三版边界。**若尚未约定原件处理方式，整理范围的提问中要明确问能否移动原件**，即使主题已确定。给出留在原处的选择，说明可能的移动对象和去向。范围选择、阅读结构与移动许可彼此独立。
-- **阅读结构**　根据读者将来要解决的问题，构思三种真正不同的组织逻辑。用真实目录片段、阅读路径或小样说明差异。不同排版或扩展名本身不构成不同方案。
-- **加工深度和保留精度**　说明三版各自会保留哪些细节与原话，怎样处理重复、冲突、图表及附件，是否补充材料，读者需付出什么成本。深度重构仍可完整保留重要观点。任何方案都要准确。
+Within the permitted scope, decide what to sample, search, read closely or verify. Distinguish items with similar names, duplicates with different names, revisions and complementary evidence. Separate inaccessible material, unchecked candidates and confirmed exclusions. Read or redesign existing guides as appropriate. See [Sources and originals](references/sources.md) for mixed formats, shared documents and moves.
 
-把推荐选项放在前面，说明理由与取舍。用户可混搭、自拟，也可委托 Agent 判断。明确的部分不重问，不为凑数虚构差异。未获移动许可时保持原位。只有存在真实依赖才等待，期间可继续不受选项影响的工作。收到明确指示后无需重复确认。
+## Give the user meaningful choices
 
-## 为日后阅读而组织
+Before organizing, **offer three concrete options where the choice still makes a material difference**. Use an available question tool such as `functions.request_user_input_async` or `request_user_input`. If none is available, offer equivalent choices in the conversation. Ask in the user's language. Combine questions, show complete alternatives, focus on a single unresolved issue or reuse earlier decisions as appropriate. See [Designing useful alternatives](references/choices.md).
 
-让入口回答「这里有什么、从哪儿看、具体问题到哪里找」。用内容本身命名，突出能帮助读者判断的主线。能合并阅读的内容尽量减少跳转，保留局部上下文和原件入口。仅希望索引时，做好找回和导航即可。主页可直接就是正文、原平台中的页面，也可以连接多种载体。小集合不必做成网站。按用户要求、已有模板和实际材料自主选择形式，按需使用其他 Skill 或委派独立任务。没有委派工具时可独立完成。缺少平台访问时利用可用导出件或原始链接，明确未覆盖的范围。
+- **Scope and permission to move originals.** Explain which materials belong together, what stays outside and which locations would be affected. When scope is unclear, offer three useful boundaries. **If handling of originals is undecided, explicitly ask whether they may be moved**, even when the subject is clear. Include an option to leave everything in place and name proposed moves and destinations. Scope, reading structure and permission to move are separate decisions.
+- **Reading structure.** Based on what the reader wants to accomplish later, offer different ways to navigate. Use real headings, example paths or short previews. Changing only the layout or extension does not make a distinct structure.
+- **Depth and fidelity.** Show how each option handles detail, quotations, repetition, conflicting evidence, diagrams, attachments and additional research. Explain the effort required from the reader. Even a substantial rewrite can preserve important ideas. Every option needs to be accurate.
 
-保留来源与必要的精确定位。区分用户观点、来源中的事实、整理者归纳和外部补充。不要无声抹平冲突、反例、关键限定、版本差异和不确定性。只在有价值且允许时补充查证。既要能从正文回到依据，也要能说明重要原件去了哪里。
+Place the recommendation first and explain its tradeoffs. Allow the user to mix options, suggest their own or delegate the choice. Avoid repeating resolved questions or inventing differences to reach a quota. Keep originals in place without permission to move them. Wait only on actual dependencies and continue independent work. Do not ask again after receiving clear instructions.
 
-## 持续维护与交付
+## Design for a returning reader
 
-再次整理时沿用仍合适的决定，结合实际变化判断哪些内容、链接或结构值得更新。保护用户对既有成品的修改，避免把上次的产物反复当作新增原料。可持续维护的集合用 [轻量记录](references/collection.md) 保留来源、版本、去向和决定。过往项目决定保持项目范围，长期整理习惯只在 Note 中维护。可复用已有等价记录，单次简单任务无需搭建额外设施。记录属于本集合，独立于 `teach` 的学习记忆。
+Make it easy to see what is available, where to start and how to find a specific answer. Name sections after their subject, highlight the main ideas and bring related evidence together to reduce unnecessary clicks. Preserve local context and links to the originals. An index may be enough. The entry point can hold the whole guide, live on the original platform or connect several formats. A small collection need not become a website.
 
-按载体验证实际阅读体验、重要内容覆盖、链接与定位、变更后的原件去向。只把确实做过的检查说成已验证。交付时直接给可打开的入口，简要说明覆盖范围、对原件的实际操作及影响使用的缺口。未经要求不另行公开、分享或更改访问权限。
+Choose a medium based on the request, available templates and the materials. Use relevant skills or delegate independent work as needed. Work independently when delegation is unavailable. If platform access is missing, use available exports or links and state the gaps.
+
+Preserve source locations at the precision the reader needs. Distinguish the user's opinions, facts in the sources, your synthesis and external additions. Retain disagreements, counterexamples, qualifications, version differences and uncertainty. Add research only when useful and authorized. Readers should be able to follow a claim back to its evidence and locate important originals.
+
+## Update and deliver
+
+Reuse decisions that still fit, then assess which content, links or structures need attention. Preserve manual edits. Avoid repeatedly treating an earlier output as a new source. For a collection the user wants to maintain, keep a [lightweight record](references/collection.md) of sources, versions, destinations and decisions. Keep project decisions local to that collection and enduring preferences in personal notes. Reuse equivalent records. Simple one-time tasks need no extra infrastructure. Collection records stay independent of Teach's learning history.
+
+Verify the likely reading paths, coverage, links, source locations and destinations of any moved files. Report only checks actually run. Give the user a working entry point, a short account of coverage, any changes to originals and material gaps. Do not publish, share or change access without a request.

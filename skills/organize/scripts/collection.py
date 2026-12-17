@@ -27,14 +27,14 @@ def text(value):
 def unique_keys(pairs):
     result = {}
     for k, v in pairs:
-        require(k not in result, f"重复字段或 ID {k!r}")
+        require(k not in result, f"Duplicate field or ID {k!r}.")
         result[k] = v
     return result
 
 
 def load_json(raw):
     obj = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
-    require(isinstance(obj, dict), "需要 JSON 对象")
+    require(isinstance(obj, dict), "Expected a JSON object.")
     return obj
 
 
@@ -44,12 +44,12 @@ def load_state(file):
     obj = load_json(file.read_bytes())
     require(obj.get("schema") == SCHEMA and type(obj.get("revision")) is int
             and all(isinstance(obj.get(k), dict) for k in GROUPS),
-            "无法识别记录格式，保留原文件")
+            "Unrecognized record format. The original file is unchanged.")
     return obj
 
 
 def file_digest(path):
-    require(path.is_file(), f"找不到可读取的普通文件 {path}")
+    require(path.is_file(), f"Could not find a readable regular file at {path}.")
     before = path.stat()
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -57,66 +57,66 @@ def file_digest(path):
             digest.update(block)
     after = path.stat()
     require((before.st_mtime_ns, before.st_size) == (after.st_mtime_ns, after.st_size),
-            f"读取期间文件发生变化，请重新检查 {path}")
+            f"The file changed during reading. Check {path} again.")
     return digest.hexdigest()
 
 
 def location(file, item):
     if "path" in item:
         path = (file.parent / item["path"]).resolve()
-        require(path != file, "不能将整理记录自身列为资料")
+        require(path != file, "The collection record cannot reference itself as material.")
         return path
     return item["ref"]
 
 
 def validate_item(item, group):
-    require(isinstance(item, dict), "条目应为对象")
+    require(isinstance(item, dict), "Each entry must be an object.")
     allowed = {"path", "ref", "url", "version", "label"}
     if group == "outputs":
         allowed.add("uses")
-    require(not set(item) - allowed, f"条目不接受这些字段 {set(item) - allowed}")
-    require(("path" in item) != ("ref" in item), "本地文件用 path，外部对象用 ref，二选一")
-    require(all(text(v) for k, v in item.items() if k != "uses"), "条目值必须是非空字符串")
+    require(not set(item) - allowed, f"Unsupported entry fields {set(item) - allowed}.")
+    require(("path" in item) != ("ref" in item), "Specify either path for a local file or ref for an external item.")
+    require(all(text(v) for k, v in item.items() if k != "uses"), "Entry values must be nonempty strings.")
     require("path" not in item or ("version" not in item and "url" not in item),
-            "本地文件使用自动指纹，url 和 version 只用于外部对象")
+            "Local files are fingerprinted automatically. Only external items can specify url and version.")
     uses = item.get("uses", {})
     require(isinstance(uses, dict) and all(text(v) for v in uses.values()),
-            "uses 应为来源 ID 到定位说明的映射")
+            "uses must map source IDs to location descriptions.")
 
 
 def plan(old, patch):
     allowed = {"base", "title", "entry", "decisions", "forget", *GROUPS}
-    require(not set(patch) - allowed, f"不支持的字段 {set(patch) - allowed}")
+    require(not set(patch) - allowed, f"Unsupported fields {set(patch) - allowed}.")
     if "base" in patch:
         require(type(patch["base"]) is int and patch["base"] == old["revision"],
-                "记录版本已变化，请读取最新状态并合并")
+                "The record has changed. Read the latest revision and merge your changes.")
     new = dict(old)
     for name in ("title", "entry"):
         if name in patch:
-            require(text(patch[name]), f"{name} 应为非空字符串")
+            require(text(patch[name]), f"{name} must be a nonempty string.")
             new[name] = patch[name]
     notes = patch.get("decisions", {})
     require(isinstance(notes, dict) and all(text(v) for v in notes.values()),
-            "decisions 仅存简短的整理决定")
+            "decisions must contain short descriptions of organizing choices.")
     new["decisions"] = {**old["decisions"], **notes}
     forget = patch.get("forget", [])
-    require(isinstance(forget, list) and all(text(k) for k in forget), "forget 应为 ID 列表")
+    require(isinstance(forget, list) and all(text(k) for k in forget), "forget must be a list of IDs.")
     for key in forget:
-        require(any(key in old[g] for g in GROUPS), f"没有登记 {key}")
+        require(any(key in old[g] for g in GROUPS), f"No entry is registered for {key}.")
     for group in GROUPS:
         edits = patch.get(group, {})
-        require(isinstance(edits, dict), f"{group} 应为 ID 到条目的映射")
+        require(isinstance(edits, dict), f"{group} must map IDs to entries.")
         new[group] = {k: v for k, v in old[group].items() if k not in forget}
         for key, item in edits.items():
-            require(text(key) and key not in forget, f"无效或冲突的 ID {key}")
+            require(text(key) and key not in forget, f"Invalid or conflicting ID {key}.")
             validate_item(item, group)
             new[group][key] = dict(item)
-    require(not new["sources"].keys() & new["outputs"].keys(), "来源和产物的 ID 不能重叠")
+    require(not new["sources"].keys() & new["outputs"].keys(), "Sources and outputs must have distinct IDs.")
     if new.get("entry"):
-        require(new["entry"] in new["outputs"], "入口应指向已登记的产物 ID")
+        require(new["entry"] in new["outputs"], "entry must refer to a registered output ID.")
     for key, output in new["outputs"].items():
         missing = output.get("uses", {}).keys() - new["sources"].keys()
-        require(not missing, f"{key} 引用未登记来源 {sorted(missing)}")
+        require(not missing, f"{key} references unregistered sources {sorted(missing)}.")
     return new
 
 
@@ -124,8 +124,8 @@ def inspect(file, old, patch, save):
     new = plan(old, patch)
     report = {"base": old["revision"], "forget": patch.get("forget", []), "changes": {},
               "unverified": {}, "affected": [], "same_bytes": []}
-    require(not save or "base" in patch, "保存需提供 base，首次为 0")
-    require(not save or (new.get("title") and new.get("entry")), "需要集合标题 title 和入口 entry")
+    require(not save or "base" in patch, "Saving requires a base revision. Use 0 for a new collection.")
+    require(not save or (new.get("title") and new.get("entry")), "Provide the collection title and entry ID.")
     digests = {}
     locations = {}
     for group in GROUPS:
@@ -134,7 +134,7 @@ def inspect(file, old, patch, save):
             prior = old[group].get(key)
             where = location(file, item)
             if where in locations and locations[where][0] != group:
-                raise ValueError(f"同一对象同时充当原件与产物 {locations[where][1]} 和 {key}")
+                raise ValueError(f"The same item cannot be both a source and an output ({locations[where][1]} and {key}).")
             locations[where] = (group, key)
             if save and not submitted:
                 continue  # Never advance the baseline of unreviewed files.
@@ -157,7 +157,7 @@ def inspect(file, old, patch, save):
                     if save:
                         item["sha256"] = current
             elif not submitted or not item.get("version"):
-                report["unverified"][key] = "外部对象需通过原平台核验，未提供本次版本"
+                report["unverified"][key] = "No current version supplied. Verify this item on its original platform."
             elif prior and item["version"] != prior.get("version"):
                 flags.append("version")
             if prior and item.get("uses") != prior.get("uses"):
@@ -204,15 +204,15 @@ def commit(file, patch):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["show", "check", "save"])
-    parser.add_argument("state", type=Path, help="私有记录，文件名以 .organize.json 结尾")
-    parser.add_argument("--input", help="UTF-8 JSON 增量，- 表示 stdin")
+    parser.add_argument("state", type=Path, help="Private record file ending in .organize.json")
+    parser.add_argument("--input", help="UTF-8 JSON patch file or - for standard input")
     args = parser.parse_args()
     path = args.state.expanduser()
     require(path.name.endswith(".organize.json") and not path.is_symlink(),
-            "请选择独立的 *.organize.json 文件，不能使用符号链接")
+            "Choose a separate *.organize.json file that is not a symbolic link.")
     path = outside_package(path)
     if args.action == "show":
-        require(not args.input, "show 不需要输入")
+        require(not args.input, "show does not accept input.")
         return load_state(path)
     patch = {}
     if args.input:

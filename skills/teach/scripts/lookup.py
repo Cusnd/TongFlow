@@ -44,7 +44,7 @@ def tree(db, key=None):
 def find(db, query, limit, topics_only=False):
     needle = query.strip().casefold()
     if not needle:
-        raise ValueError("请给出搜索词")
+        raise ValueError("Enter a search term.")
     db.create_function("hit", 1, lambda s: int(needle in (s or "").casefold()))
     topics = rows(db, """SELECT * FROM topics t WHERE hit(t.id) OR hit(t.name)
         OR EXISTS (SELECT 1 FROM aliases a WHERE a.topic=t.id AND hit(a.name)) LIMIT ?""", (limit,))

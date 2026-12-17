@@ -1,33 +1,35 @@
-# Try TongFlow · 从一次真实任务开始
+# Try TongFlow
 
 Select a skill in your host’s picker. The slash names below are shorthand. A host may expose a different invocation syntax, such as `$tongflow:teach` in Codex.
 
+Use the language you normally speak. Both skills follow your conversation unless you ask otherwise. You can keep the discussion in one language and request a document in another.
+
 ## Teach
 
-> /teach 我知道强化学习的基本概念了，但不理解 PPO 为什么要限制概率比。拿一次具体动作的概率变化来解释，复习资料写成 Markdown。
+> /teach I understand the basics of reinforcement learning. Why does PPO clip the probability ratio? Show how the probability of one action changes and save a Markdown study guide.
 
 Then try a follow-up.
 
-> 先别换例子。我以为这个比值表示奖励变大了，我哪里理解错了？
+> Keep the same example. I thought the ratio meant the reward increased. Where did I go wrong?
 
 Teach records the learner’s question and reasoning in the local topic structure. It can connect this conversation to later questions and produce separate study materials. Try asking what you originally thought about the probability ratio.
 
-> /teach 以后讲算法时先演示一个具体输入。只在这次回答里省略公式。
+> /teach From now on, start algorithm lessons with one concrete input. Skip formulas for this answer only.
 
 The first request changes your Teach note. The second applies once. You can ask the agent to show the file path or edit it yourself.
 
 ## Organize
 
-> /organize 用当前对话里的设计草稿、会议记录和实验图，做一个给下周接手同事看的主页。保留分歧和原始链接，不移动文件。
+> /organize Use the drafts, meeting notes and experiment plots in this conversation to make a home page for the teammate taking over next week. Keep disagreements and source links visible. Leave the originals in place.
 
 Organize can start with the supplied materials. If there are meaningful choices left, it can show three ways to scope or present the work. When you specify the outcome and permissions, it can proceed directly.
 
-> /organize 上次整理的实验记录增加了两组结果。更新受影响的章节，保留我手改的摘要。
+> /organize We added two sets of results to the last experiment log. Update the affected sections and keep my edits to the summary.
 
 Organize can compare source records with the earlier collection. The agent should report missing access and preserve manually edited text.
 
 ## Together
 
-> /organize 把我指定的四篇复习资料和这份实验记录串成一条阅读路线，原件留在原处。
+> /organize Give me a reading order for the four study guides I selected and this experiment log. Leave the originals in place.
 
 Organize may read the materials you select. Teach continues to use the learner’s questions and feedback as evidence. Neither skill requires the other to be installed.

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Organize · 跨平台资料整理"
-  short_description: "从当前上下文发现分散的文档、图片和附件，整理成可阅读、可追溯的主页与专题"
-  default_prompt: "用 $organize 整理当前上下文中的相关资料，给我一个好读、能回到原件的入口。"
+  display_name: "Organize"
+  short_description: "Turn scattered files and notes into a guide with source links"
+  default_prompt: "Use $organize to build a reading guide in my language from the materials in this conversation, with links to the originals."
