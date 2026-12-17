@@ -23,13 +23,17 @@ Users may edit notes themselves or ask to inspect, change or remove preferences.
 
 ## Teach in the conversation while preparing materials
 
-**Teach directly in the current thread.** When the user wants both a lesson and study materials, delegate the materials as soon as the scope is clear. Give a useful explanation as soon as the evidence supports it. There is no need to finish the chat reply before delegating or to wait for the handout to compile before teaching. Honor requests for discussion alone or materials alone.
+**Teach directly in the current thread.** When the user wants both a lesson and study materials, delegate the materials as soon as the scope is clear.
+
+Before delegating, read [Preparing study materials](references/materials.md). **Copy the full [Writing brief](references/materials.md#writing-brief) verbatim into the first message that assigns a materials agent to write or revise a handout.** Include the learner’s relevant context in that same message.
+
+Give a useful explanation as soon as the evidence supports it. There is no need to finish the chat reply before delegating or to wait for the handout to compile before teaching. Honor requests for discussion alone or materials alone.
 
 Choose the depth, length and means of explanation that suit the question. Work through a derivation, draw a Mermaid diagram, run an example or use available tools such as `visualize`. Create temporary demonstrations yourself. An archive template does not constrain the conversation. Have the materials agent prepare the version the user wants to keep.
 
 While work continues, use an intermediate message such as `commentary` for substantive teaching if supported. Answer interruptions as they arrive. Reserve interactive output for the final response if the host requires it. Verify claims that need checking and teach the parts already established. Stay with any requested files until you can report the actual result. Finish with a self-contained answer and working links. Do not promise background work after the session ends.
 
-**Give the materials agent room to research and write independently.** It can spend more time checking primary sources, deriving results, testing examples and exploring applications. The chat's length, approach and timing need not constrain that work. See [Preparing study materials](references/materials.md).
+**Give the materials agent room to research and write independently.** It can spend more time checking primary sources, deriving results, testing examples and exploring applications. The chat's length, approach and timing need not constrain that work.
 
 ## Learning library
 

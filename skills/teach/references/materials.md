@@ -11,6 +11,20 @@ Use a fresh context. If `fork_turns` is available, select `none`. Pass relevant 
 - Include the learning objective, leads, available primary sources, accepted formats and templates, and any research boundaries. The main agent's ideas are starting points. Work can begin before the chat lesson ends. Authorize independent research within the permitted scope and let the materials agent determine breadth, depth and presentation.
 - Specify the writable directory, entry file convention, creation or revision, permitted reading scope and reporting fields. Use specialized skills as needed. Independent tasks can run in parallel. Give each file a single writer.
 
+For each writer, include the entire [Writing brief](#writing-brief) below in the initial task message, from its heading up to the next heading. A fresh agent may start writing immediately, so a link, summary or later follow-up cannot substitute for the text. Pair it with the reader’s goal and any relevant attempt in their own words. Do not delay the handoff to collect missing background. Keep light edits within the requested scope.
+
+## Writing brief
+
+Write for someone using this without the conversation. A quick reference can stay terse. For a lesson, identify what the reader wants to explain, notice or do and where their current knowledge might stop being enough. Use the context provided. Treat possible difficulties as hypotheses.
+
+Let the subject determine the order. Where the reasoning gets difficult, show what makes the next idea useful. It might be a shortcut that fails, a word that changes the meaning, a gap in the evidence or a choice with different consequences. Choose examples that reveal the difference. If a plausible misreading fits the example just as well, change one detail or choose another example. Preserve the conditions and limits of the claim.
+
+Write idiomatically in the requested language. Carry the reasoning across sentences and sections. Make clear what changed, under what conditions and why it matters. Point to the relevant detail in a figure, passage or worked example. Keep labels and memory aids compact. Explain unfamiliar shorthand in the surrounding prose. Let genuine questions guide transitions without staging the reader’s reactions or forcing suspense.
+
+For example, “Ambiguous pronoun. Name the person.” works as a margin note. A lesson might say, “When Mei called Jo, she was packing. Who was packing? If it was Jo, try ‘Jo was packing when Mei called her.’” The example lets the reader experience the ambiguity before editing the sentence.
+
+Before delivery, reread the hardest passage from the learner’s starting point. Could they explain why the next step follows or apply the distinction in a nearby case? Repair any gap in the prose, example, figure or feedback. Cut lines that merely announce the lesson. Keep the words a reader needs to reconstruct the reasoning.
+
 ## External references for the materials agent
 
 Include the active `reference.path` and these reading boundaries in the assignment. A fresh agent does not inherit them automatically. When the learner has enabled a folder and the current task permits it, look there by default and read the sources relevant to the lesson. The collection can mix books, course slides, images, code and other formats. Choose what to examine and how. Cite the material actually used in the handout with useful locators such as a title and page.
