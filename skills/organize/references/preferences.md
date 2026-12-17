@@ -18,12 +18,12 @@ run='ROOT/scripts/run.sh'
 sh "$run" notes show
 ```
 
-The launchers find Python 3.10+ or use the interpreter path in `MY_SKILLS_PYTHON`. An existing interpreter can also run `python -B -X utf8 "ROOT/scripts/notes.py" show`. The `collection` launcher argument runs `scripts/collection.py`. The helpers use the standard library, work offline and share the same paths across launchers.
+The launchers find Python 3.10+ or use the interpreter path in `MY_SKILLS_PYTHON`. An existing interpreter can also run `python -B -X utf8 "ROOT/scripts/notes.py" show`. The `collection` launcher argument runs `scripts/collection.py`. Both helpers use the standard library, work offline and share the same paths across launchers. The optional [PDF helper](scanned-books.md) runs directly with a Python interpreter that has PyMuPDF.
 
 Check `notes paths` for the active directory. When Python is unavailable, use the following order.
 
 1. Use `TONGFLOW_NOTES_DIR` if set, then the legacy `MY_SKILLS_HOME`. Both require absolute paths to private directories.
-2. Otherwise use `~/.config/tongflow`. If it does not exist and `~/.config/my-skills` already contains a global, Teach or Organize note, both skills continue using that older root.
+2. Otherwise use `~/.config/tongflow`. If it does not exist and `~/.config/my-skills` already contains a global, Teach or Organize note, all skills continue using that older root.
 3. When both directories exist, use only the new one unless an override selects another location. Do not copy, delete or fill gaps from the other directory.
 
 Read only `NOTE.md` for shared preferences and `organize/NOTE.md` for this skill. Keep the skill ID stable across versions, aliases, projects and install paths. Do not search unrelated projects for notes. Keep personal files outside installed packages, caches, public repositories and shared guides.

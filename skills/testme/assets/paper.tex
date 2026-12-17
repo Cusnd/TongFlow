@@ -1,0 +1,32 @@
+% Optional example. Change the subject, language and layout to suit the learner.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,fancyhdr}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Mathematics \quad / \quad Sequences}
+\rhead{\small Practice 01}
+\cfoot{\small\thepage}
+\newcommand{\task}[3]{\par\bigskip\textbf{#1\quad #2}\hfill\textit{#3 points}\par\medskip}
+\begin{document}
+{\huge\bfseries Limits of a sequence}\par\bigskip
+Name \hrulefill \qquad Date \hrulefill \qquad Total \rule{10mm}{0.4pt} / 10
+\par\bigskip
+Work independently. For both questions take $n$ to be a positive integer and let
+\[
+    a_n=\frac{2n+1}{n+1}.
+\]
+\task{01}{Identify the limit}{2}
+Which value does $a_n$ approach as $n$ increases?
+\par\bigskip
+\(\square\quad 0\qquad\qquad\square\quad 1\qquad\qquad\square\quad 2\qquad\qquad\square\quad 3\)
+\vspace{24mm}
+\task{02}{Justify your choice}{8}
+For an arbitrary $\varepsilon>0$, find an integer $N$ such that every $n\ge N$
+satisfies $|a_n-L|<\varepsilon$, where $L$ is your proposed limit.
+Explain why your choice of $N$ works.
+\vfill
+\hrule\smallskip
+{\small Check that your argument covers every positive $\varepsilon$.}
+\end{document}

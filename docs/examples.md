@@ -2,7 +2,7 @@
 
 Select a skill in your host’s picker. The slash names below are shorthand. A host may expose a different invocation syntax, such as `$tongflow:teach` in Codex.
 
-Use the language you normally speak. Both skills follow your conversation unless you ask otherwise. You can keep the discussion in one language and request a document in another.
+Use the language you normally speak. Each skill follows your conversation unless you ask otherwise. You can keep the discussion in one language and request a document in another.
 
 ## Teach
 
@@ -18,17 +18,47 @@ Teach records the learner’s question and reasoning in the local topic structur
 
 The first request changes your Teach note. The second applies once. You can ask the agent to show the file path or edit it yourself.
 
+## Eval
+
+> /eval I want to understand convergence well enough to prove results and construct counterexamples. Save that goal and compare my studies with the course outline. What does the outline leave out?
+
+> /eval Pause my course goal. Keep the reviews and add a separate goal for reading research papers.
+
+The same study history can inform both goals. Edit the Markdown yourself or ask for changes. A goal sets the depth of study you want. An assessment of past study can leave ability open.
+
+## Testme
+
+> /testme Check whether I can use the definition of convergence on unfamiliar sequences.
+
+Choose a format for this sitting. With a printed paper, you can return a photo or type your work. With the offline HTML example, attach the downloaded answers file. You can also supply your own exercise directly.
+
+> /testme Here is my proof and the original question. Grade the proof, show how to repair my argument and explain any other approach that sheds light on the idea.
+
+> /testme Recheck the deduction in my earlier submission. I used an equivalent definition.
+
+Each review links to the original response. A regrade leaves the earlier judgment available.
+
 ## Organize
 
 > /organize Use the drafts, meeting notes and experiment plots in this conversation to make a home page for the teammate taking over next week. Keep disagreements and source links visible. Leave the originals in place.
 
-Organize can start with the supplied materials. If there are meaningful choices left, it can show three ways to scope or present the work. When you specify the outcome and permissions, it can proceed directly.
+Organize can start with the supplied materials. If a choice matters, it can show what would change with a different scope or approach. When you specify the outcome and permissions, it can proceed directly.
 
 > /organize We added two sets of results to the last experiment log. Update the affected sections and keep my edits to the summary.
 
 Organize can compare source records with the earlier collection. The agent should report missing access and preserve manually edited text.
 
+> /organize Add bookmarks to the scanned books in the folder I selected. Use each printed table of contents, except keep only chapter headings for the workbook.
+
+When the depth is open, Organize asks how much of the book's structure to keep. For several books you can type a single rule with exceptions. The resulting PDF copies have clickable entries in the reader's bookmarks panel. The originals stay intact.
+
+> /organize Reconstruct why our team changed its design from these discussions and commits. Preserve disagreement and link to the original decisions.
+
 ## Together
+
+> /eval /testme Check my study coverage for this goal and prepare a test on the material I've studied. I want the coverage report even if I finish the test next week.
+
+> /organize How has my reasoning about sequences changed this term? Use my study questions, attempts and regrades. Show where the evidence is too thin to tell. Keep the originals intact and save a review I can update.
 
 > /organize Give me a reading order for the four study guides I selected and this experiment log. Leave the originals in place.
 

@@ -5,8 +5,14 @@ NOTE.md
 __pycache__/
 *.pyc
 .teach/
+.test/
+goals/
+evaluations/
+examinations/
+reports/
 *.sqlite3*
 library/
+reference/
 .env
 .env.*
 .DS_Store

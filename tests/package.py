@@ -11,7 +11,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
-SKILLS = ("teach", "organize")
+SKILLS = ("teach", "organize", "eval", "testme")
 
 
 def tracked_files():
@@ -22,7 +22,8 @@ def tracked_files():
         assert not path.is_symlink() and path.is_file(), name
         assert path.resolve().is_relative_to(ROOT), name
         assert not re.search(
-            r"(^|/)(NOTE\.md|\.NOTE\.md\.lock|\.env(\..*)?|\.teach|library|node_modules|__pycache__|"
+            r"(^|/)(NOTE\.md|\.NOTE\.md\.lock|\.env(\..*)?|\.teach|\.test|goals|evaluations|examinations|"
+            r"reports|library|reference|node_modules|__pycache__|"
             r".*\.(organize\.json(\.lock)?|db|sqlite3?.*|pem|key|pyc|zip))($|/)", name, re.I
         ), name
         if path.suffix == ".md":
@@ -62,7 +63,19 @@ def validate(files):
         helper = (base / "scripts/notes.py").read_text(encoding="utf-8")
         assert f'SKILL = "{name}"' in helper
         helpers.append(helper.replace(f'SKILL = "{name}"', "SKILL = ..."))
-    assert helpers[0] == helpers[1], "Both notes.py helpers should follow the same storage rules"
+    assert len(set(helpers)) == 1, "All notes.py helpers should follow the same storage rules"
+    for path, names in (
+        ("scripts/archive.py", SKILLS),
+        ("scripts/study.py", ("organize", "eval", "testme")),
+        ("references/evidence.md", ("organize", "eval", "testme")),
+        ("scripts/ledger.py", ("eval", "testme")),
+        ("scripts/schema.sql", ("eval", "testme")),
+        ("references/archive.md", ("eval", "testme")),
+        ("references/preferences.md", ("eval", "testme")),
+    ):
+        copies = [f"skills/{name}/{path}" for name in names]
+        assert set(copies) <= files, copies
+        assert len({(ROOT / p).read_bytes() for p in copies}) == 1, f"Standalone copies differ: {path}"
     return plugin["version"]
 
 

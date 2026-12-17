@@ -1,6 +1,6 @@
 # Contributing
 
-Edit the canonical folders in [skills](skills). Keep each skill self-contained so it works when installed alone. Preserve the independence of teaching records, review materials, collection records and user notes. A change to a shared note convention should work identically in both copies of `scripts/notes.py`.
+Edit the canonical folders in [skills](skills). Keep each skill self-contained so it works when installed alone. Preserve the independence of teaching records, assessments, review materials, collection records and user notes. The package test checks shared helpers and references across standalone copies. Keep the four `notes.py` copies identical except for their skill ID. The archive reader is shared, study queries live in Eval, Testme and Organize, and only Eval and Testme ship the archive writer and schema.
 
 Use English for bundled instructions, descriptions, examples and tool messages. Keep the English and Simplified Chinese READMEs in sync. Write prompts that follow the user's language and preserve original quotations, including when another language is requested for the deliverable.
 
@@ -10,6 +10,7 @@ Use Python 3.10+ for the runtime tests. The distribution check additionally uses
 
 ```sh
 python tests/portable.py
+python tests/assessments.py
 python -m pip install PyYAML
 python tests/package.py
 ```
@@ -23,6 +24,10 @@ python tests/install.py agy
 ```
 
 Keep personal Notes, real learning databases, credentials and collection records out of commits and examples. Use only synthetic inputs in tests. Check that changed links work in both README files.
+
+For the optional Organize PDF helper, run `python tests/scan_bookmarks.py` with PyMuPDF installed. The test creates an image-only book, checks navigation and compares rendered pixels without OCR.
+
+For the optional Testme examples, run `python tests/papers.py` with Playwright, Chromium, XeLaTeX and PyMuPDF installed. Use `--chromium PATH` to select a local browser executable. The checks run offline with temporary files.
 
 ## Release
 

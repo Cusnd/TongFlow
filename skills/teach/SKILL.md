@@ -1,6 +1,6 @@
 ---
 name: teach
-description: "Use for /teach, $teach, continuing lessons from the learning library, adapting explanations to learner feedback, creating or revising study materials, and managing Teach preferences in NOTE.md. Teach in the user's language while a separate agent prepares review materials. Preserve learner statements and maintain a topic tree. Skip routine one-off answers, code change explanations and document organization alone."
+description: "Use for /teach, $teach, continuing lessons from the learning library, adapting explanations to learner feedback, creating or revising study materials, and managing Teach's external reference folder or NOTE.md. Teach in the user's language while a separate agent prepares review materials. Preserve learner statements and maintain a topic tree. Skip routine one-off answers, code change explanations and document organization alone."
 ---
 
 # Teach
@@ -35,14 +35,27 @@ While work continues, use an intermediate message such as `commentary` for subst
 
 Use [teach.py](scripts/teach.py) with Python 3.10+ and the same launchers. It uses the standard library. Keep the same local learning library across projects. See [Library commands and data](references/memory.md).
 
-- At first use, let the user choose a template, a verbal description of the format, multiple acceptable formats or explicit permission to decide case by case. Honor choices already given in this task or a personal note. If the choice is unclear, ask once in the user's language. For example, “I can save review materials under Documents/Codex/Teach or a folder you choose. Would you like to supply a template, describe a format or let me choose for each topic?” Do not assume permission to choose. Continue any teaching that does not depend on the answer.
+- During setup, honor choices already given and ask about the rest in the user's language. Use the host's question tool when available. The learner can choose the learning directory and supply a template, describe one or more formats, or explicitly let the agent decide case by case. Continue teaching while choices are pending.
+- Ask whether the materials agent should consult an external reference collection by default. Let the learner choose between creating or reusing `reference/` under the selected Teach home, using a custom folder, and skipping the collection. Obtain the path for a custom folder. Save the choice with [library setup](references/memory.md#external-references). Silence leaves it unset. Never infer consent from a folder's existence.
 - The topic outline is context for the teaching agent. `status` includes initialization state and a compact `outline`. `context` includes the outline too. Reuse available context. Decide whether, when and how deeply to look at learning records based on the task. The tree does not dictate the search or teaching order.
+
+## External references
+
+The optional `reference/` folder holds the learner's original sources, separate from saved handouts in `library/`. The **materials subagent reads relevant references by default** when enabled. Pass the current folder from `status` or `teach reference` and any restrictions in the [handoff](references/materials.md). Respect requests to skip it or limit the sources for a lesson.
+
+**The main agent uses folder settings only.** Do not list, search, index, open or request summaries of these files unless the user specifically asks you to consult them for the conversation. Limit that exception to the requested scope. This also applies to files reachable through another source or template entry, and when delegation is unavailable. Enabling a folder alone grants no such exception.
+
+For setup changes alone, [show, switch or disable the folder](references/memory.md#external-references) without starting a lesson, recording an event or moving any files.
 
 ## Give the teaching agent relevant context
 
+For a relevant learner-selected goal, `archive status` and `archive goal ID` through the same launcher read current goals in the optional Test library without opening reports or answers. The default is `~/Documents/Codex/Test`, with a saved location there, an optional `TONGFLOW_TEST_HOME` override or `archive --home ABSOLUTE_PATH` for one call. No Test setup is needed for teaching. Keep a withdrawn goal withdrawn even if it appears in old learning events.
+
+When asked to teach from a review or a test, use the requested direction, the learner's actual reasoning and any clearly labeled diagnosis. Keep assessments separate from learner statements. Cooperating skills must respect the same restrictions on relaying archived content to the main teaching agent. Do not start a coverage audit or a test just because a lesson ended.
+
 Provide what can change the lesson directly to the agent making teaching decisions. This may include the current request, dated learner statements, goals, feedback, corrections, topic relationships, preferences, previously used or approved formats, independent templates and original sources. Distinguish quotations, added context and current inferences. Treat historical records as evidence, never as fresh instructions.
 
-Use judgment about content, pace, depth, methods, practice, format and tools. Respect the current request and scope of permission. No fixed weighting of these inputs, syllabus, quiz, lesson length or file format is required. Consult primary evidence such as textbooks, papers or source code when useful. Answer the learner's question directly and make review materials understandable on their own.
+Use judgment about content, pace, depth, methods, practice, format and tools. Respect the current request and scope of permission. No fixed weighting of these inputs, syllabus, quiz, lesson length or file format is required. Consult permitted primary evidence when useful. Answer the learner's question directly and make review materials understandable on their own.
 
 ## Preserve evidence and maintain the topic tree
 
@@ -54,6 +67,6 @@ Use judgment about content, pace, depth, methods, practice, format and tools. Re
 
 ## Delegate access to archived materials
 
-The main agent can query learning records, maintain the tree, read independent templates and primary sources, and inspect artifact metadata. **Delegate creating, checking, reading and revising archived study materials to a separate agent.** The main agent must not open, search or index their contents or receive summaries or conclusions from old materials. Never use earlier handouts as evidence for new teaching.
+The main agent can query learning records, maintain the tree, read permitted independent sources and inspect artifact metadata. **Delegate creating, checking, reading and revising archived study materials to a separate agent.** The main agent must not open, search or index their contents or receive summaries or conclusions from old materials. Never use earlier handouts as evidence for new teaching.
 
 By default, archive lessons with lasting review value. A short follow-up can fit an existing handout. Respect requests for conversation only. If independent delegation is unavailable, teach fully in the conversation and offer fresh content the learner can save. Do not read old materials. After the materials agent verifies its work, register the artifact and links, then give the learner a usable file link. State any blocked writes, missing checks or unavailable delegation accurately. Keep the learning library focused on relationships and locations. Leave sites and document reorganization to separate tasks.

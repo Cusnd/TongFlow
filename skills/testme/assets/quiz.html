@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limits of a sequence · Practice 01</title>
+<style>
+* { box-sizing: border-box }
+:root { color-scheme: light; --ink: #192f38; --green: #12624f; --line: #d3dbd8 }
+body { margin: 0; background: #f8f8f3; color: var(--ink); font: 17px/1.6 system-ui, sans-serif }
+main { max-width: 750px; padding: clamp(24px, 6vw, 60px) 22px; margin: auto }
+header, .actions, .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+header, .bar { justify-content: space-between }
+header { border-bottom: 2px solid; padding-bottom: 12px; font-size: .85rem }
+strong, .number { color: var(--green); font-weight: 700; letter-spacing: .07em }
+h1, .formula { font-family: Georgia, serif; font-weight: 400 }
+h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; margin: .8em 0 .25em }
+p { margin: .65em 0 1em }
+.formula { font-size: 1.5rem; text-align: center; padding: .5em; background: #e8f0e9 }
+section { border-top: 1px solid var(--line); padding: 24px 0 }
+h2 { font-size: 1.1rem; margin: 0 }
+.number { padding-right: .9em; font-variant-numeric: tabular-nums }
+small, #message, footer { font-size: .9rem; color: #465e63 }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .6em }
+label, button, textarea { border: 1px solid #aebdb8; border-radius: 6px; background: white; font: inherit; color: inherit }
+label, button { padding: 10px 15px; cursor: pointer }
+label:has(:checked) { border-color: var(--green); background: #e8f0e9 }
+input { accent-color: var(--green); margin-right: 12px }
+textarea { width: 100%; padding: 16px; resize: vertical }
+:focus-visible { outline: 3px solid #bc6709; outline-offset: 3px }
+button { font-size: .95rem; font-weight: 600 }
+button[type=submit] { background: var(--green); color: white; border-color: var(--green) }
+button:hover { box-shadow: 0 2px 6px #19303825 }
+footer { border-top: 1px solid var(--line); padding-top: 22px }
+#message { color: var(--green); font-weight: 600 }
+</style>
+<main>
+<header><strong>MATHEMATICS &nbsp; / &nbsp; SEQUENCES</strong><span>Practice 01 · 10 points</span></header>
+<h1>Limits of a sequence</h1>
+<p>Work independently. For both questions take <i>n</i> to be a positive integer and let</p>
+<p class="formula"><i>a</i><sub>n</sub> = (2<i>n</i> + 1) / (<i>n</i> + 1)</p>
+<form data-exam="sequences-01" autocomplete="off">
+<section>
+<div class="bar"><h2><span class="number">01</span>Identify the limit</h2><small>2 points</small></div>
+<p id="limit">Which value does <i>a</i><sub>n</sub> approach as <i>n</i> increases?</p>
+<div class="options" role="radiogroup" aria-labelledby="limit">
+<label><input type="radio" name="q1" value="0">0</label>
+<label><input type="radio" name="q1" value="1">1</label>
+<label><input type="radio" name="q1" value="2">2</label>
+<label><input type="radio" name="q1" value="3">3</label>
+</div>
+</section>
+<section>
+<div class="bar"><h2><span class="number">02</span>Justify your choice</h2><small>8 points</small></div>
+<p id="proof">For an arbitrary ε &gt; 0, find an integer <i>N</i> such that every <i>n</i> ≥ <i>N</i>
+satisfies |<i>a</i><sub>n</sub> − <i>L</i>| &lt; ε, where <i>L</i> is your proposed limit.
+Explain why your choice of <i>N</i> works.</p>
+<textarea name="q2" rows="6" aria-labelledby="proof" placeholder="Write your argument here…"></textarea>
+</section>
+<footer>
+<div class="actions">
+<button type="submit">Download answers</button>
+<button type="button" id="save">Save draft</button>
+<button type="button" id="load">Open draft</button>
+<input type="file" accept=".json" id="file" hidden>
+</div>
+<p>Save a draft before closing this page. When finished, attach the downloaded answers file in your conversation for grading. Nothing is sent automatically.</p>
+<p id="message" role="status"></p>
+</footer>
+</form>
+</main>
+<script>
+const form = document.querySelector('form');
+const exam = form.dataset.exam;
+const message = document.querySelector('#message');
+const file = document.querySelector('#file');
+const fields = [...form.querySelectorAll('[name]')];
+const names = [...new Set(fields.map(x => x.name))];
+const choice = el => ['checkbox', 'radio'].includes(el.type);
+function download(kind) {
+  const data = new FormData(form);
+  const answers = Object.fromEntries(names.map(name => [name, data.getAll(name)]));
+  const blob = new Blob([JSON.stringify({exam, kind, answers}, null, 2)], {type: 'application/json'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = exam + '-' + kind + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  message.textContent = kind === 'draft' ? 'Check your downloads for the draft.' :
+    'Attach the answers file in your conversation for grading.';
+}
+form.addEventListener('submit', e => { e.preventDefault(); download('answers'); });
+document.querySelector('#save').onclick = () => download('draft');
+document.querySelector('#load').onclick = () => file.click();
+file.onchange = async () => {
+  if (!file.files.length) return;
+  try {
+    const draft = JSON.parse(await file.files[0].text());
+    const a = draft.answers;
+    if (draft.exam !== exam || draft.kind !== 'draft' || !a || Object.keys(a).length !== names.length ||
+        !names.every(name => Array.isArray(a[name]) && a[name].every(v => typeof v === 'string'))) {
+      throw Error();
+    }
+    if (fields.some(el => choice(el) ? el.checked : el.value) &&
+        !confirm('Replace the answers on this page with the draft?')) return;
+    for (const el of fields) {
+      if (choice(el)) el.checked = a[el.name].includes(el.value);
+      else el.value = a[el.name][0] ?? '';
+    }
+    message.textContent = 'Draft restored.';
+  } catch {
+    message.textContent = 'Choose a draft saved from this version of the test.';
+  } finally { file.value = ''; }
+};
+</script>
+</html>

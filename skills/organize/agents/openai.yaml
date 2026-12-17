@@ -1,4 +1,4 @@
 interface:
   display_name: "Organize"
-  short_description: "Turn scattered files and notes into a guide with source links"
-  default_prompt: "Use $organize to build a reading guide in my language from the materials in this conversation, with links to the originals."
+  short_description: "Connect sources and trace how ideas and decisions change"
+  default_prompt: "Use $organize to bring these sources together and show how our understanding changed, with links to the evidence."

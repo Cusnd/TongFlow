@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "Cusnd/TongFlow"
 PLUGIN = "tongflow@tong-plugins"
-SKILLS = ("teach", "organize")
+SKILLS = ("teach", "organize", "eval", "testme")
 
 
 def check_install(channel, remote, tmp):
@@ -25,6 +25,7 @@ def check_install(channel, remote, tmp):
                XDG_CONFIG_HOME=str(home / ".config"), CI="1", DISABLE_TELEMETRY="1",
                DO_NOT_TRACK="1", GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1",
                TONGFLOW_NOTES_DIR=str(tmp / "notes"), TEACH_HOME=str(tmp / "study"),
+               TONGFLOW_TEST_HOME=str(tmp / "assessment"),
                npm_config_cache=str(tmp / "npm-cache"), npm_config_ignore_scripts="true")
     for key in ("GITHUB_TOKEN", "GH_TOKEN", "GIT_ASKPASS", "MY_SKILLS_HOME",
                 "OPENAI_API_KEY", "CODEX_API_KEY", "AGENTS_HOME", "PYTHONPATH"):
@@ -78,7 +79,8 @@ def check_install(channel, remote, tmp):
                     "paths", parse=True)
         assert Path(paths["skill"]["path"]) == tmp / "notes" / name / "NOTE.md"
     assert not (tmp / "notes").exists()
-    print(f"PASS {channel} ({'GitHub' if remote else 'local'}): {checked} files and both Note paths")
+    assert not (tmp / "assessment").exists()
+    print(f"PASS {channel} ({'GitHub' if remote else 'local'}): {checked} files and all Note paths")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Testme"
+  short_description: "Test your understanding and review your answers"
+  default_prompt: "Use $testme to quiz me on my recent studies. Ask how I want to take the test."

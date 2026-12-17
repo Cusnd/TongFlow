@@ -23,19 +23,33 @@ Use `apply --key BATCH_ID` to retry the same array safely. A stable message ID c
 
 `TEACH_HOME` overrides the saved location. Put `--home DIRECTORY` before the subcommand for a single invocation. It overrides the environment variable without changing the default. For tests or isolated libraries, include the same `--home` on **every call**. Verify the path before considering any new library.
 
-Register a format only with a clear basis. The example below assumes explicit approval to let the agent choose. A verbal description is sufficient, and multiple formats may coexist.
+Register a format only with a clear basis. This example assumes the learner approved flexible formatting and chose the reference folder under their Teach home.
 
 ```powershell
 @'
 [
   {"op":"format","name":"Flexible","basis":"approved","guidance":"Choose a suitable format for each topic. Make it usable without the chat."}
 ]
-'@ | & $run teach init
+'@ | & $run teach init --reference default
 ```
 
 - Identify a `format` by `name`. Set `basis` to `provided`, `approved` or `used`. Keep the learner's description in `guidance`. Use `used` only for verifiable prior use. An optional `template` points to an independent template file or directory by absolute path. Never use previous handouts as templates. Respect one-time restrictions.
 - Register an approved primary source with a path or HTTP(S) link, for example `{"op":"source","name":"Textbook","ref":"~/Textbooks/book.pdf"}`. Store local sources and templates outside the artifact directory and check availability before use.
 - Use `apply` with the same name for partial updates to either resource type. For example, `{"op":"format","name":"Flexible","enabled":false}` disables a format. A temporary choice does not establish a global preference.
+
+## External references
+
+Ask at initialization whether the materials agent should use an external reference collection by default. Show the actual Teach home in the local option. Pass the learner's choice to `init --reference` or use `teach reference` later. The same flags for selecting a Teach home apply.
+
+| Learner's choice | During initialization | Change an existing library |
+| --- | --- | --- |
+| Under the selected Teach home | `init --reference default` | `teach reference default` |
+| A folder they specify | `init --reference "ABSOLUTE_PATH"` | `teach reference "ABSOLUTE_PATH"` |
+| No reference collection | `init --reference none` | `teach reference none` |
+
+The helper creates a selected directory if missing or uses an existing one in place. Keep it separate from `.teach/`, `library/` and the installation. The choice lives in `.teach/reference.json` for this learning library. The default follows the Teach home. Custom paths are absolute. Switching or disabling leaves the originals intact.
+
+`teach reference` without an argument, `status` and `context` expose only the folder's `mode`, `path` and `available` flag. Pass an available path to the materials agent without inspecting files yourself. `unset` covers older libraries and setup without a choice. Offer the three options when setting up materials for such a library. `none` records an explicit opt-out. Do not repeat the question after a decision. An invalid setting or unavailable folder grants no access. Report it when relevant without substituting another directory or recreating one on a read.
 
 ## Optional context queries
 
@@ -50,7 +64,7 @@ Use the following commands independently or together. Skip queries when existing
 - The `outline` in `status` uses indentation for depth. Each row begins with an ID. Brackets give the count of records attached to that topic. Large outlines collapse deeper levels. `(+N)` indicates N direct children and `hidden_topics` counts all collapsed topics. Get a tree or subtree with `tree [ID]`. Use `find TERM --topics-only` for names, aliases and IDs. None of these commands returns question text.
 - `context ID [ID ...]` returns direct learner records and artifact metadata for selected topics, along with topic paths, children, direct relations, applicable global, ancestor and topic goals, available formats and sources. `context ppo` skips the history questions in the example below. `context ppo ai-history` reads both. A statement linked to both topics appears once.
 - `find TERM` also searches original wording, context and artifact titles. Check `replaced_by` for corrected statements. Both `find` and `context` accept `--limit`. Search by term for important early questions.
-- Use `export` only for requested exports. It produces portable JSON records and indexes. For backup or migration, also preserve `.teach/learning.sqlite3`, `library/`, external templates and original sources. Artifacts use paths relative to `library`. Independent resources may need absolute path updates.
+- Use `export` only for requested exports. It produces portable JSON records and indexes. For backup or migration, also preserve `.teach/`, `library/`, the selected reference folder, external templates and original sources. Artifacts use paths relative to `library`. Independent resources may need absolute path updates.
 
 ## Learner statements and topic structure
 

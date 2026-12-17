@@ -14,7 +14,7 @@ PACKAGE = Path(__file__).resolve().parents[1]
 def outside_package(path):
     target = path.resolve()
     if target.is_relative_to(PACKAGE) or any(
-        folder.name in ("teach", "organize") and (folder / "SKILL.md").is_file()
+        folder.name in ("teach", "organize", "eval", "testme") and (folder / "SKILL.md").is_file()
         for folder in (target, *target.parents)
     ):
         raise ValueError("Choose a private location outside the installed skill folders")
@@ -31,7 +31,7 @@ def note_directory():
 
     config = Path.home() / ".config"
     current, legacy = config / "tongflow", config / "my-skills"
-    # Pick a single root for both skills. Never merge or restore individual Notes.
+    # Pick a single root for all skills. Never merge or restore individual Notes.
     if not current.exists() and any(
         (legacy / folder / "NOTE.md").is_file() for folder in ("", "teach", "organize")
     ):

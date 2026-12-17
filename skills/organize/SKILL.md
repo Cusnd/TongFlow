@@ -1,11 +1,11 @@
 ---
 name: organize
-description: "Use for /organize, $organize, managing Organize preferences in NOTE.md, or turning scattered notes, documents, images and attachments into a navigable guide, index or collection. Start from the current context, follow relevant local, Notion and Google Drive sources, and update existing guides. Use the user's language. Skip single-document polishing, ordinary Q&A and simple file operations."
+description: "Use for /organize, $organize, organizing and synthesizing sources, experiences, conversations, decisions or learning and assessment histories. Connect evidence across locations and time, update collections, add clickable bookmarks to selected scanned PDF books or manage Organize notes. Use the user's language. Skip ordinary Q&A, simple file operations and prose polishing."
 ---
 
 # Organize
 
-Let people write and save things where they work. Give them one place to understand the subject, find the originals and pick up where they left off. By default, deliver an accessible index or home page with useful reading material. Follow the user's choice of output. They need not classify, name or tag everything first.
+Help people make sense of information they already have, wherever they keep it. Start from what they want to understand, recover, compare or do next. They need not classify, name or tag anything first. A question about how something changed may need a synthesis in chat. A collection for repeated use may benefit from a navigable guide. Choose the form and organizing principle for the actual purpose.
 
 Choose how to explore, how deeply to read, which tools to use, whether to delegate and when to communicate. Proceed directly when the intent is clear. Once the user chooses a plan, carry it through unless they asked only for a proposal.
 
@@ -29,15 +29,31 @@ For a bare `/organize`, **start with the current context**. Recurring subjects, 
 
 Within the permitted scope, decide what to sample, search, read closely or verify. Distinguish items with similar names, duplicates with different names, revisions and complementary evidence. Separate inaccessible material, unchecked candidates and confirmed exclusions. Read or redesign existing guides as appropriate. See [Sources and originals](references/sources.md) for mixed formats, shared documents and moves.
 
+## Connect evidence across time and sources
+
+Follow the relationships that explain the subject. A later decision may clarify an earlier debate, different accounts may disagree, and the same question can recur under different names. Preserve who said or did what, when and under which conditions. Keep facts, interpretations and open questions distinguishable. Show the evidence behind important conclusions. New information may warrant a different interpretation of earlier events. Leave the underlying record intact.
+
+For learning and assessment histories, use [read-only evidence queries](references/evidence.md) when helpful. On request, build or refresh a profile of current understanding from original answers, conditions and dated observations. Consider comparability before inferring change. Several grades of one attempt are one observation. Familiarity with a repeated question, missing evidence and changing goals can all limit a claim. Keep study coverage and demonstrated performance distinct. Choose the analysis the evidence supports. Date the interpretation and keep it separate from source records. Do not start a new test as a side effect.
+
+For an ongoing review, save the requested synthesis separately, for example under `reports/` in a selected Test home. Link to the relevant record IDs and files. On a later refresh, look for new records in scope as well as edits to known sources. Preserve the reader's annotations. Other domains and standalone work require no learning library.
+
+## Scanned books
+
+Read scans visually from rendered pages. **OCR is off by default.** Use it only if the user explicitly requests it. Never fall back to OCR automatically, including in delegated work.
+
+Offer [clickable PDF bookmarks](references/scanned-books.md) only for scanned books confirmed inside a scope the user explicitly selected or approved. A bare invocation, a related file discovered elsewhere or a missing text layer alone does not qualify. Respect narrower requests such as an index only. For a bookmark-only task, the PDF copy is the deliverable. Skip unrelated guide, move and layout questions.
+
+Ask about bookmark depth with the host's question tool unless already specified. Recommend each book's printed hierarchy first, allow a custom rule or skipping bookmarks. If several books remain and the user picks custom, ask whether one rule covers all or different books or groups need different rules. Accept free text at either point and reuse any decisions already given. Verify the actual target pages and deliver separate bookmarked copies, keeping the originals intact.
+
 ## Give the user meaningful choices
 
-Before organizing, **offer three concrete options where the choice still makes a material difference**. Use an available question tool such as `functions.request_user_input_async` or `request_user_input`. If none is available, offer equivalent choices in the conversation. Ask in the user's language. Combine questions, show complete alternatives, focus on a single unresolved issue or reuse earlier decisions as appropriate. See [Designing useful alternatives](references/choices.md).
+Proceed directly when the purpose is clear or the user delegates the choice. When a decision would materially change the result, offer concrete alternatives grounded in the sources. Use an available question tool such as `functions.request_user_input_async` or `request_user_input`, or ask in conversation. Ask in the user's language. See [Designing useful alternatives](references/choices.md).
 
-- **Scope and permission to move originals.** Explain which materials belong together, what stays outside and which locations would be affected. When scope is unclear, offer three useful boundaries. **If handling of originals is undecided, explicitly ask whether they may be moved**, even when the subject is clear. Include an option to leave everything in place and name proposed moves and destinations. Scope, reading structure and permission to move are separate decisions.
+- **Scope and permission to move originals.** Explain what belongs together and which locations would be affected. Keep originals in place for analysis. If moving files would help and permission is unresolved, ask explicitly, include an option to leave everything in place and name proposed moves and destinations.
 - **Reading structure.** Based on what the reader wants to accomplish later, offer different ways to navigate. Use real headings, example paths or short previews. Changing only the layout or extension does not make a distinct structure.
 - **Depth and fidelity.** Show how each option handles detail, quotations, repetition, conflicting evidence, diagrams, attachments and additional research. Explain the effort required from the reader. Even a substantial rewrite can preserve important ideas. Every option needs to be accurate.
 
-Place the recommendation first and explain its tradeoffs. Allow the user to mix options, suggest their own or delegate the choice. Avoid repeating resolved questions or inventing differences to reach a quota. Keep originals in place without permission to move them. Wait only on actual dependencies and continue independent work. Do not ask again after receiving clear instructions.
+Place the recommendation first and explain its tradeoffs. Allow the user to mix options, suggest their own or delegate the choice. Keep originals in place without permission to move them. Wait only on actual dependencies and continue independent work. Do not ask again after receiving clear instructions.
 
 ## Design for a returning reader
 
@@ -51,4 +67,4 @@ Preserve source locations at the precision the reader needs. Distinguish the use
 
 Reuse decisions that still fit, then assess which content, links or structures need attention. Preserve manual edits. Avoid repeatedly treating an earlier output as a new source. For a collection the user wants to maintain, keep a [lightweight record](references/collection.md) of sources, versions, destinations and decisions. Keep project decisions local to that collection and enduring preferences in personal notes. Reuse equivalent records. Simple one-time tasks need no extra infrastructure. Collection records stay independent of Teach's learning history.
 
-Verify the likely reading paths, coverage, links, source locations and destinations of any moved files. Report only checks actually run. Give the user a working entry point, a short account of coverage, any changes to originals and material gaps. Do not publish, share or change access without a request.
+Verify the result in the form delivered, including important conclusions, source locations, links and destinations of any moved files. Report only checks actually run. Give the user the requested synthesis or a working entry point, noting material gaps and any changes to originals. Do not publish, share or change access without a request.

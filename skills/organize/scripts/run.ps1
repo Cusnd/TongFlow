@@ -1,6 +1,6 @@
 # Keep this dispatcher ASCII-compatible with Windows PowerShell 5.1.
 $ErrorActionPreference = 'Stop'
-if ($args.Count -lt 1 -or $args[0] -notin @('notes','collection')) { throw 'Choose notes or collection' }
+if ($args.Count -lt 1 -or $args[0] -notin @('notes','collection','study','archive')) { throw 'Choose one of notes, collection, study, archive' }
 $scriptFile = Join-Path $PSScriptRoot ($args[0] + '.py')
 $extra = @($args | Select-Object -Skip 1)
 $candidates = @('py','python','python3')

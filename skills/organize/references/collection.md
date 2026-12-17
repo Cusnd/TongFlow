@@ -65,3 +65,5 @@ The example illustrates the format. Do not register example entries in a real co
 - Materials can change, move, disappear or split. Recheck originals and previous outputs as appropriate. Revise only what needs updating. Reopen choices when changes invalidate previous decisions.
 
 Collection records remain independent of personal notes. `TONGFLOW_NOTES_DIR` and `MY_SKILLS_HOME` only affect notes. Keep existing `organize/1` records and user-selected locations. Never overwrite unknown versions. On a new device, preserve relative paths and verify changed absolute paths and external permissions.
+
+For a maintained synthesis, the same format can track events and observations. Use a stable `ref` such as `test:try-a` with the `revision` from `archive history` as its version and `path` for files you actually reviewed. Preserve timestamp strings exactly if used as versions. Describe the selected scope in `decisions` and use `uses` to locate the relevant argument or observation. Re-run the scoped source query when refreshing. The helper detects changes to registered inputs, but cannot discover new attempts or decisions on its own.

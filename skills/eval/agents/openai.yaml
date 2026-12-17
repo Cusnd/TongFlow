@@ -1,0 +1,4 @@
+interface:
+  display_name: "Eval"
+  short_description: "Find gaps between your studies, references and goals"
+  default_prompt: "Use $eval to check my study history against my goal and suggest what to learn next."

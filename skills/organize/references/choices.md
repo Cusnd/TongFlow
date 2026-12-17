@@ -4,11 +4,11 @@ Do the design work for the reader. Make clear what each choice would let them re
 
 ## Ask only questions that change the work
 
-- For “please organize this,” look for relevant groups of materials in the conversation. If one topic stands out, propose three plausible boundaries. If several independent topics emerge, offer three candidate subjects. With no useful clues, ask for one location, project or intended use. Do not invent candidates.
+- For “please organize this,” look for the intended use and relevant sources in the conversation. If several plausible scopes remain, show what each would cover. With no useful clues, ask for one location, project or intended use.
 - If the user specified the structure but left depth open, focus on depth. If the scope is clear and they asked for a chronological Markdown index with links only and no file moves, proceed directly.
-- When scope, structure and rewriting depend on each other, show three small previews or three options the user can mix. If the scope would change the structure entirely, settle the boundary before designing that structure. Use judgment when asked to decide. Keep originals in place without permission to change them.
-- Offer three feasible plans with concrete differences. Explain which one best serves this reader now. If only two are viable, say so and show those two. Once the user has decided, continue without repeating questions.
+- When scope, structure and rewriting depend on each other, small previews can help. For a retrospective, the useful choice might be which period, sources or competing explanations to consider. Explain what each approach changes. Use judgment when asked to decide. Keep originals in place without permission to change them.
 - Prefer `functions.request_user_input_async` where available. Other hosts may offer `request_user_input` or `message_user__request_user_input`. Adapt to the actual interface. Keep questions self-contained and options brief. Show any needed previews and tradeoffs in the conversation first. Put the recommendation first and allow free text. A preselected option, a timeout or an answer to a different question grants no permission.
+- [Bookmark depth for scanned books](scanned-books.md) is independent of how thoroughly to summarize a collection. Ask only for eligible books and unresolved choices. Prefer one batch decision with free-text exceptions over a separate panel per book.
 
 ## Example across platforms
 

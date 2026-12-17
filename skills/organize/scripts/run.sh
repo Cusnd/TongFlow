@@ -2,8 +2,8 @@
 set -eu
 cd_to=$(CDPATH='' cd -P "$(dirname "$0")" && pwd)
 case "${1:-}" in
-  notes|collection) entry=$1; shift ;;
-  *) echo 'Choose notes or collection' >&2; exit 2 ;;
+  notes|collection|study|archive) entry=$1; shift ;;
+  *) echo 'Choose one of notes, collection, study, archive' >&2; exit 2 ;;
 esac
 try_python() {
   if "$@" -I -B -c 'import sys; sys.exit(sys.version_info < (3,10))' </dev/null 2>/dev/null; then

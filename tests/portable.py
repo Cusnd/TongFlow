@@ -16,7 +16,8 @@ def trial(root):
     profile = root / "Zoë Documents"
     profile.mkdir()
     env = dict(os.environ, HOME=str(profile), USERPROFILE=str(profile), PYTHONDONTWRITEBYTECODE="1")
-    for var in ("TONGFLOW_NOTES_DIR", "MY_SKILLS_HOME", "TEACH_HOME", "MY_SKILLS_PYTHON", "PYTHONPATH"):
+    for var in ("TONGFLOW_NOTES_DIR", "MY_SKILLS_HOME", "TEACH_HOME", "TONGFLOW_TEST_HOME",
+                "MY_SKILLS_PYTHON", "PYTHONPATH"):
         env.pop(var, None)
     base = profile / ".config" / "tongflow"
     env["TEACH_HOME"] = str(profile / "Study Data Δ")
@@ -50,6 +51,9 @@ def trial(root):
     old_note.write_text("Previous preference", encoding="utf-8")
     assert Path(notes("teach", "paths")["skill"]["path"]) == legacy/"teach"/"NOTE.md"
     assert not base.exists()
+    for skill in ("eval", "testme"):
+        install(skill, "host C/" + skill + "-standalone")
+        assert Path(notes(skill, "paths")["skill"]["path"]) == legacy/skill/"NOTE.md"
     base.mkdir()
     notes("teach", "init", "--scope", "both")
     assert not (base / "organize").exists()
@@ -67,6 +71,10 @@ def trial(root):
     install("organize", "host B/plugin-1.0/skills/organize")
     r = notes("organize", "show")
     assert r["global"]["text"] == "Use my language." and not r["skill"]["exists"]
+    for name in ("eval", "testme"):
+        assert notes(name, "show")["global"]["text"] == "Use my language."
+        notes(name, "write", "--expect", "missing", "--input", "-", data=f"Only for {name}")
+        assert notes(name, "show")["skill"]["text"] == f"Only for {name}"
     r = notes("organize", "show", TONGFLOW_NOTES_DIR=str(legacy), MY_SKILLS_HOME=str(base))
     assert r["skill"]["text"] == "Previous preference" and not r["global"]["exists"]
     notes("teach", "paths", TONGFLOW_NOTES_DIR="relative", error=True)
@@ -109,7 +117,7 @@ def trial(root):
                 for p in profile.rglob("*") if p.is_file()}
 
     before = fingerprints()
-    for name in ("teach","organize"):
+    for name in ("teach", "organize", "eval", "testme"):
         dest = installs[name]
         shutil.copytree(SOURCE / name, dest, dirs_exist_ok=True)
         notes(name,"init","--scope","both")
@@ -121,6 +129,64 @@ def trial(root):
     assert not call("organize","collection","check",str(ledger))["affected"]
     assert fingerprints() == before
     print("PASS update and fresh paths leave all personal data byte-identical")
+
+    def teach(*args, **kwargs):
+        return call("teach", "teach", *args, **kwargs)
+
+    # Existing libraries may already contain a folder named reference. Never opt in by discovery.
+    home = library.parent
+    db_file = home / ".teach" / "learning.sqlite3"
+    original_db = db_file.read_bytes()
+    refs = home / "reference"
+    refs.mkdir()
+    sample = refs / "Synthetic reference Ω.pdf"
+    sample.write_bytes(b"private-source-marker")
+    before = fingerprints()
+    assert teach("status")["reference"]["mode"] == "unset"
+    assert fingerprints() == before
+    active = teach("reference", "default")["reference"]
+    assert active == {"mode": "default", "path": str(refs), "available": True}
+    for args in [("status",), ("context", "alpha"), ("find", "private-source-marker"), ("export",)]:
+        result = teach(*args)
+        if args[0] in ("status", "context"):
+            assert result["reference"] == active
+        assert sample.name not in str(result) and "private-source-marker" not in str(result)
+    for bad in ["relative", str(library), str(library / "subdir"), str(home), str(home / ".teach"),
+                str(installs["teach"] / "private"), str(sample)]:
+        teach("reference", bad, error=True)
+    assert teach("reference")["reference"] == active
+    assert not (library / "subdir").exists()
+    external = profile / "External 资料"
+    teach("reference", str(external))
+    assert external.is_dir() and not list(external.iterdir())
+    external.rmdir()
+    missing = teach("status")["reference"]
+    assert missing == {"mode": "custom", "path": str(external), "available": False}
+    assert not external.exists()
+    teach("reference", "none")
+    assert teach("status")["reference"] == {"mode": "none", "path": None, "available": False}
+    assert db_file.read_bytes() == original_db and sample.read_bytes() == b"private-source-marker"
+    print("PASS reference changes preserve the database and original files, with metadata-only queries")
+
+    formats = [{"op":"format", "name":"Text", "basis":"approved", "guidance":"Use text."}]
+    for mode, choice in [("default", "default"), ("none", "none"), ("custom", str(refs))]:
+        separate = profile / f"Study {mode}"
+        args = ("--home", str(separate))
+        assert not teach(*args, "status")["initialized"] and not separate.exists()
+        created = teach(*args, "init", "--reference", choice, data=formats)
+        current = teach(*args, "status")["reference"]
+        assert current == created["reference"] and current["mode"] == mode
+        assert (separate / "reference").is_dir() == (mode == "default")
+        if mode != "none":
+            assert Path(current["path"]) == (refs if mode == "custom" else separate / "reference")
+            assert current["available"]
+    invalid = profile / "Invalid"
+    for blocked in (invalid / "library", sample / "not-a-directory"):
+        teach("--home", str(invalid), "init", "--reference", str(blocked), data=formats, error=True)
+        assert not teach("--home", str(invalid), "status")["initialized"]
+    assert not (invalid / ".teach" / "reference.json").exists()
+    assert sample.read_bytes() == b"private-source-marker"
+    print("PASS independent default, custom and disabled reference choices at initialization")
 
     notes("teach","clear","--expect",notes("teach","show")["skill"]["revision"])
     assert not notes("teach","show")["skill"]["text"]
@@ -140,6 +206,7 @@ def trial(root):
     before = fingerprints()
     call("teach", "teach", "apply", data=[{"op":"topic","id":"oops","name":"x"}],
          TEACH_HOME=str(future.parent),error=True)
+    teach("reference", "default", TEACH_HOME=str(future.parent), error=True)
     call("organize","collection","save",str(new_state),"--input","-",data={"base":0},error=True)
     assert fingerprints() == before
     print("PASS unknown data versions are not overwritten")
