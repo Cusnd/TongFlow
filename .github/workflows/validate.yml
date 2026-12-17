@@ -1,0 +1,105 @@
+name: Validate TongFlow
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portability:
+    name: Test data and launchers (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.10'}
+          - {os: windows-latest, python: '3.13'}
+          - {os: macos-latest, python: '3.13'}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python tests/portable.py
+      - name: Check POSIX launchers
+        if: runner.os != 'Windows'
+        run: |
+          sh skills/teach/scripts/run.sh teach status
+          sh skills/organize/scripts/run.sh notes paths
+      - name: Check PowerShell launchers
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & ./skills/teach/scripts/run.ps1 teach status
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & ./skills/organize/scripts/run.ps1 notes paths
+
+  installers:
+    name: Verify packages and three installation routes
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate metadata, links and ZIP contents
+        run: |
+          python -m venv "$RUNNER_TEMP/build"
+          "$RUNNER_TEMP/build/bin/pip" install PyYAML==6.0.3
+          "$RUNNER_TEMP/build/bin/python" tests/package.py
+      - name: Install both skills with npx
+        run: python tests/install.py npx
+      - name: Register and install through Codex
+        run: |
+          npm install --prefix "$RUNNER_TEMP/codex-cli" --no-audit --no-fund @openai/codex@0.178.0
+          export PATH="$RUNNER_TEMP/codex-cli/node_modules/.bin:$PATH"
+          python tests/install.py codex
+      - name: Validate and install with Antigravity CLI
+        working-directory: ${{ runner.temp }}
+        env:
+          AGY_URL: https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz
+          AGY_SHA512: f6ad9a71eaedf44327e9923336b5997566d2c42a960871b7dc900b38fd6a8087b37f5d2a69d155ef885292c76de655cd70d0c4c29c9e0f5592bb7f6895125545
+        run: |
+          curl --proto '=https' --fail --location --retry 3 "$AGY_URL" --output agy.tar.gz
+          echo "$AGY_SHA512  agy.tar.gz" | sha512sum --check -
+          tar -xzf agy.tar.gz antigravity
+          install -m 755 antigravity agy
+          export PATH="$RUNNER_TEMP:$PATH"
+          python "$GITHUB_WORKSPACE/tests/install.py" agy
+          agy plugin validate --strict "$GITHUB_WORKSPACE"/dist/tongflow-*.zip
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [portability, installers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the tagged plugin and individual skills
+        run: |
+          python -m venv "$RUNNER_TEMP/build"
+          "$RUNNER_TEMP/build/bin/pip" install PyYAML==6.0.3
+          "$RUNNER_TEMP/build/bin/python" tests/package.py --tag "$GITHUB_REF_NAME"
+      - name: Attach verified packages and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "TongFlow $GITHUB_REF_NAME" \
+            --notes-file CHANGELOG.md dist/*.zip dist/SHA256SUMS

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tongflow",
+  "version": "0.1.0",
+  "description": "Learn from your questions and feedback with Teach. Turn scattered documents into a reading guide with Organize.",
+  "author": {
+    "name": "Cusnd",
+    "url": "https://github.com/Cusnd"
+  },
+  "homepage": "https://github.com/Cusnd/TongFlow#readme",
+  "repository": "https://github.com/Cusnd/TongFlow",
+  "license": "MIT",
+  "keywords": ["agent-skills", "learning", "knowledge-management", "documents"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "TongFlow",
+        "shortDescription": "Learn and organize documents",
+        "longDescription": "Teach adapts to your questions and feedback and saves review materials. Organize builds a guide to related files and notes with links back to their sources.",
+        "developerName": "Cusnd",
+        "category": "Productivity",
+        "websiteURL": "https://github.com/Cusnd/TongFlow",
+        "defaultPrompt": [
+          "Teach me binary search with a worked example and save a Markdown study guide.",
+          "Organize these documents into a reading guide. Keep the originals in place."
+        ],
+        "logo": "./assets/logo.svg",
+        "composerIcon": "./assets/logo.svg"
+      }
+    }
+  }
+}
