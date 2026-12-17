@@ -40,7 +40,7 @@ The helper checks the previous content fingerprint to avoid overwriting recent m
 
 ## Learning and project data
 
-- **Teach** keeps a local SQLite database and study materials under `~/Documents/Codex/Teach` unless you selected a different location. `TEACH_HOME` overrides the saved location, and an explicit `--home` wins for one command. Keep old data in place when upgrading. See [learning library operations](../skills/teach/references/memory.md).
+- **Teach** keeps a local SQLite database and study materials under `~/Documents/Codex/Teach` unless you selected a different location. `TEACH_HOME` overrides the saved location, and an explicit `--home` wins for one command. The agent's [teaching records](../skills/teach/references/memory.md#teaching-records) describe the scope and depth of actual explanations separately from your own statements. You can ask to skip recording. Existing libraries gain this capability on the first teaching write, without reconstructing earlier lessons.
 - **Organize** can keep a private `*.organize.json` next to your own project records. See [collection format](../skills/organize/references/collection.md).
 - You can direct any launcher to a Python 3.10+ executable with `MY_SKILLS_PYTHON`.
 

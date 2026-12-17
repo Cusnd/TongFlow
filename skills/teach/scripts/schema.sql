@@ -1,4 +1,5 @@
--- Only the learner's words, navigation data and user-approved resources belong here.
+-- Events contain only learner statements. The optional teaching tables are added
+-- by store.py on the first teaching write, including for existing v1 libraries.
 CREATE TABLE topics (
     id TEXT PRIMARY KEY NOT NULL,
     name TEXT NOT NULL UNIQUE,

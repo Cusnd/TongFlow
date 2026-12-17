@@ -15,6 +15,8 @@
 
 Teach 用学习者本人的表述延续教学。旧讲义留给人复习，主讲 Agent 不回读旧讲义。宿主支持独立委派时，可以边讲解边让另一位 Agent 深入查证、制作资料。Organize 从当前对话、文件与链接出发，移动原件前会确认权限。
 
+Teach 会[单独记录实际讲授的内容和深度](skills/teach/references/memory.md#teaching-records)。例如，同样在“二分查找”下，可以记下这次逐步推演了代码，但没有证明算法一定终止。Eval 会根据你当前的目标判断这一区别是否重要，分清 Agent 讲过什么、你自己学过什么，以及作答体现了什么。
+
 初始化 Teach 时，可以在学习目录中启用 `reference/`、指定自己的文件夹，或不启用[外部参考资料库](docs/preferences.md#external-references)。制作复习资料的子 Agent 默认会查阅与本课相关的原始资料。主讲 Agent 只有在你明确要求时才会查阅。
 
 Organize 可以为你明确选定范围内的[扫描书添加可跳转的 PDF 书签](skills/organize/references/scanned-books.md)。它直接看页面图像，默认不做 OCR，生成带书签的副本。目录可以按各书原有层级保留，也可以统一设置深度、分组或逐本指定例外。

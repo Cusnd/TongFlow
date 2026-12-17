@@ -63,8 +63,26 @@ Use the following commands independently or together. Skip queries when existing
 
 - The `outline` in `status` uses indentation for depth. Each row begins with an ID. Brackets give the count of records attached to that topic. Large outlines collapse deeper levels. `(+N)` indicates N direct children and `hidden_topics` counts all collapsed topics. Get a tree or subtree with `tree [ID]`. Use `find TERM --topics-only` for names, aliases and IDs. None of these commands returns question text.
 - `context ID [ID ...]` returns direct learner records and artifact metadata for selected topics, along with topic paths, children, direct relations, applicable global, ancestor and topic goals, available formats and sources. `context ppo` skips the history questions in the example below. `context ppo ai-history` reads both. A statement linked to both topics appears once.
-- `find TERM` also searches original wording, context and artifact titles. Check `replaced_by` for corrected statements. Both `find` and `context` accept `--limit`. Search by term for important early questions.
+- `find TERM` also searches original wording, context, teaching details and artifact titles. Check `replaced_by` for corrections. Both `find` and `context` accept `--limit` per group. Search by term for important early questions.
 - Use `export` only for requested exports. It produces portable JSON records and indexes. For backup or migration, also preserve `.teach/`, `library/`, the selected reference folder, external templates and original sources. Artifacts use paths relative to `library`. Independent resources may need absolute path updates.
+
+## Teaching records
+
+The agent records actual conversational teaching independently of learner `event` rows and saved handouts. Use the same `init` or `apply` batch mechanism. One possible entry for an existing broad topic follows.
+
+```json
+[
+  {"op":"teaching","topics":["limits"],"subject":"Choosing N in the ε–N definition","depth":"Derived a bound for 1/n and checked the strict inequality at the boundary. Mentioned uniqueness without proving it."}
+]
+```
+
+`subject` and `depth` are free text in the language of the lesson. Capture distinctions the subject warrants. No syllabus, level labels or prescribed split is required. Use `topics` for relevant existing IDs. Leave it empty or omit it when there is no suitable node. Optional `ref` can identify the source turn when known. Use `at` with a time zone for a verified earlier lesson. Never infer past teaching from a chapter name, a request or a saved file. Never put an agent explanation in the learner's `text` or `context`.
+
+Use a stable batch key when retrying. An actual later lesson gets its own record. For a correction, supply the corrected subject and depth and set `supersedes` to the previous **teaching** ID. It keeps the original lesson time, reference and topic links unless replaced. Learner and teaching IDs are independent.
+
+`context` shows current `teaching` separately from `direct` and `find` can locate older versions. `status` lists recent teaching subjects separately. Outline counts still refer only to learner records. `export` includes `teachings` and `teaching_topics` when present.
+
+Existing v1 libraries support this optional addition. The first teaching write creates the tables in the same transaction. Reads leave old libraries unchanged. No history is backfilled automatically.
 
 ## Learner statements and topic structure
 
@@ -106,9 +124,9 @@ Review the affected branches when changing topic relationships.
 | --- | --- |
 | `edit` | Include `id` and changes to `name`, `parent` or `aliases`. A `null` parent makes a root. A rename normally preserves the old name as an alias. An explicit alias array replaces all aliases. |
 | `link` / `unlink` | Supply `src`, `kind` and `dst`. With `prerequisite`, src requires dst. With `applied_in`, src applies to dst. Use `related` for a general connection. |
-| `merge` | Move `id` into `into`. Retain the target ID and transfer children, aliases, statements, artifact links and relationships. Resolve ambiguous names first. |
-| `retag` | Pass `entity` as `event` or `artifact`, the corresponding `id` and a full replacement set of `topics`. For a split, create new topics first and reassign the records individually. |
-| `remove` | Remove a redundant category by `id`. Its children move up. The command refuses to remove nodes referenced by statements, artifacts or relations. It never deletes files. |
+| `merge` | Move `id` into `into`. Retain the target ID and transfer children, aliases, statements, teaching links, artifact links and relationships. Resolve ambiguous names first. |
+| `retag` | Pass `entity` as `event`, `teaching` or `artifact`, the corresponding `id` and a full replacement set of `topics`. For a split, create new topics first and reassign the records individually. |
+| `remove` | Remove a redundant category by `id`. Its children move up. The command refuses to remove nodes referenced by statements, teaching, artifacts or relations. It never deletes files. |
 
 ## Register study materials
 

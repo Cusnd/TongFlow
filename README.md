@@ -15,6 +15,8 @@ Four independent skills for people who want to understand a subject, check their
 
 Teach uses the learner’s own words to continue a lesson. Earlier handouts are for the reader. When the host supports delegation, a separate agent can prepare or revise them while the conversation continues. Organize starts from the conversation, files and links you supply. It asks before moving originals.
 
+Teach keeps a separate [record of what it explained](skills/teach/references/memory.md#teaching-records) and how far it went. For example, a lesson on binary search might trace the code without proving termination. Eval can distinguish those details under the same topic and judge their relevance to your current goal. It keeps what was taught separate from what you said, studied or demonstrated.
+
 At setup, Teach offers an optional [reference folder](docs/preferences.md#external-references). Choose `reference/` inside your learning directory, select a folder of your own or skip it. The materials agent consults relevant sources by default. The agent teaching in chat reads them only on your explicit request.
 
 Organize can add [clickable bookmarks to scanned PDF books](skills/organize/references/scanned-books.md) in a selection you specify. It reads rendered pages visually, leaves OCR off unless requested and saves separate copies. Follow each book's printed contents or set a common depth with exceptions.

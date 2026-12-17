@@ -14,6 +14,10 @@ Then try a follow-up.
 
 Teach records the learner’s question and reasoning in the local topic structure. It can connect this conversation to later questions and produce separate study materials. Try asking what you originally thought about the probability ratio.
 
+> /eval For my current goal of implementing PPO, what have we actually worked through about clipping? How would the gaps change if my goal were to analyze the objective mathematically?
+
+Eval can compare both goals with the same teaching records and learner statements. A worked numerical example may be relevant to both goals without covering a derivation.
+
 > /teach From now on, start algorithm lessons with one concrete input. Skip formulas for this answer only.
 
 The first request changes your Teach note. The second applies once. You can ask the agent to show the file path or edit it yourself.

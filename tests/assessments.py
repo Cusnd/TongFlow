@@ -12,6 +12,84 @@ import tempfile
 SOURCE = Path(__file__).resolve().parents[1] / "skills"
 
 
+def check_teaching(call, home):
+    def teach(*args, **kwargs):
+        return call("teach", "--home", home, *args, tool="teach", **kwargs)
+
+    def study(*args, reader="eval", **kwargs):
+        return call(reader, "--home", home, *args, tool="study", **kwargs)
+
+    fmt = {"op": "format", "name": "Plain", "basis": "approved", "guidance": "Text"}
+    question = "Why may N depend on ε?"
+    teach("init", data=[fmt, {"op": "topic", "id": "seq", "name": "Sequences"},
+                        {"op": "event", "kind": "question", "text": question, "topics": ["seq"]}])
+    index = home / ".teach" / "learning.sqlite3"
+    before = index.read_bytes()
+    old = teach("export")
+    assert "teachings" not in old and not teach("context", "seq")["teaching"]
+    assert study("--find", "ε")["events"][0]["text"] == question
+    assert study("--teaching")["teaching"] == [] and index.read_bytes() == before
+
+    lesson = dict(op="teaching", subject="Choosing N for 1/n", topics=["seq"],
+                  depth="Derived the ε bound. Mentioned uniqueness without proof.",
+                  ref="turn-21", at="2026-03-21T09:05:00+02:00")
+    for bad in (dict(topics=["missing"]), dict(depth=" "), dict(depth=2), dict(subject=""),
+                dict(at="2026-01-01"), dict(kind="answer"), dict(supersedes=1)):
+        teach("apply", data=[{**lesson, **bad}], fail=True)
+    teach("apply", data=[lesson, {"op": "remove", "id": "absent"}], fail=True)
+    assert teach("export") == old
+    more = dict(op="teaching", subject="Quantifier order", depth="Compared two readings of the definition.")
+    batch = [lesson, more]
+    ids = teach("apply", "--key", "class-a", data=batch)["changes"]
+    assert teach("apply", "--key", "class-a", data=batch)["replayed"]
+    overview = teach("status")
+    assert len(overview["recent_teaching"]) == 2 and all("depth" not in t for t in overview["recent_teaching"])
+    assert overview["outline"] == ["seq Sequences [1]"]
+    assert teach("find", "uniqueness", "--topics-only") == {"topics": []}
+    assert teach("find", "uniqueness")["teaching"][0]["id"] == ids[0]["id"]
+    assert study("--teaching", "--limit", "1")["teaching_more"]
+    assert len(study("--teaching", "--limit", "1", "--offset", "1")["teaching"]) == 1
+    assert "events" not in study("--teaching") and "teaching" not in study("--goals")
+    assert "events" not in study() and "teaching" not in study()
+    study("--find", " ", fail=True)
+    assert study("--find", "quantifier")["teaching"][0]["topics"] == []
+    result = teach("context", "seq", "--limit", "1")
+    assert result["direct"][0]["text"] == question and result["teaching"][0]["depth"] == lesson["depth"]
+    before = index.read_bytes()
+    for reader in ("eval", "testme", "organize"):
+        hit = study("--find", "ε", reader=reader)
+        assert not hit["topics"] and hit["events"][0]["text"] == question
+        assert hit["teaching"] == result["teaching"]
+        assert hit["teaching"][0]["at"] == "2026-03-21T07:05:00+00:00"
+        assert study("--topic", "seq", reader=reader)["teaching"] == result["teaching"]
+    assert index.read_bytes() == before
+    print("PASS legacy reads, transactional teaching writes and independent search below topic granularity")
+
+    corrected = dict(op="teaching", subject=lesson["subject"], depth="Derived the ε bound only.",
+                     supersedes=ids[0]["id"])
+    replacement = teach("apply", data=[corrected])["changes"][0]["id"]
+    assert not study("--find", "uniqueness")["teaching"]
+    assert teach("find", "uniqueness")["teaching"][0]["replaced_by"] == replacement
+    updated = teach("context", "seq")["teaching"]
+    assert [item["id"] for item in updated] == [replacement]
+    assert updated[0]["at"] == result["teaching"][0]["at"] and updated[0]["ref"] == "turn-21"
+    teach("apply", data=[
+        {"op": "topic", "id": "detail", "name": "Definition"},
+        {"op": "retag", "entity": "teaching", "id": ids[1]["id"], "topics": ["detail"]},
+    ])
+    teach("apply", data=[{"op": "remove", "id": "detail"}], fail=True)
+    teach("apply", data=[
+        {"op": "retag", "entity": "teaching", "id": replacement, "topics": ["seq", "detail"]},
+        {"op": "merge", "id": "detail", "into": "seq"},
+    ])
+    exported = teach("export")
+    assert exported["events"] == old["events"] and exported["event_topics"] == old["event_topics"]
+    assert len(exported["teachings"]) == len(exported["teaching_topics"]) == 3
+    active = study("--topic", "seq")["teaching"]
+    assert len(active) == 2 and all(item["topics"] == ["seq"] for item in active)
+    print("PASS teaching corrections, retagging, merges and preservation of learner statements")
+
+
 def trial(tmp):
     profile = tmp / "Home Δ"
     profile.mkdir()
@@ -35,6 +113,8 @@ def trial(tmp):
 
     def save(item, skill="testme", **kw):
         return call(skill, "save", "--input", "-", data=item, **kw)
+
+    check_teaching(call, profile / "Teaching only")
 
     def concurrent(*actions):
         with ThreadPoolExecutor(max_workers=4) as pool:
