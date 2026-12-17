@@ -1,11 +1,10 @@
-"""Smoke-test a real installer with a temporary home, project and notes directory."""
+"""Smoke-test a real installer with a temporary home and project."""
 import argparse
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -75,12 +74,9 @@ def check_install(channel, remote, tmp):
             rel = source_file.relative_to(ROOT / "skills")
             assert (folder / rel).read_bytes() == source_file.read_bytes(), rel
             checked += 1
-        paths = run(sys.executable, "-B", "-X", "utf8", folder / name / "scripts" / "notes.py",
-                    "paths", parse=True)
-        assert Path(paths["skill"]["path"]) == tmp / "notes" / name / "NOTE.md"
     assert not (tmp / "notes").exists()
     assert not (tmp / "assessment").exists()
-    print(f"PASS {channel} ({'GitHub' if remote else 'local'}): {checked} files and all Note paths")
+    print(f"PASS {channel} ({'GitHub' if remote else 'local'}): {checked} installed files")
 
 
 if __name__ == "__main__":

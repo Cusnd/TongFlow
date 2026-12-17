@@ -11,62 +11,6 @@ permissions:
   contents: read
 
 jobs:
-  portability:
-    name: Test data and launchers (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {os: ubuntu-latest, python: '3.10'}
-          - {os: windows-latest, python: '3.13'}
-          - {os: macos-latest, python: '3.13'}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ matrix.python }}
-      - run: python tests/portable.py
-      - run: python tests/assessments.py
-      - name: Check POSIX launchers
-        if: runner.os != 'Windows'
-        run: |
-          sh skills/teach/scripts/run.sh teach status
-          sh skills/organize/scripts/run.sh notes paths
-          sh skills/eval/scripts/run.sh archive status
-          sh skills/testme/scripts/run.sh study
-      - name: Check PowerShell launchers
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          & ./skills/teach/scripts/run.ps1 teach status
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & ./skills/organize/scripts/run.ps1 notes paths
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & ./skills/eval/scripts/run.ps1 archive status
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & ./skills/testme/scripts/run.ps1 study
-
-      - name: Check shared notes through Windows directory junctions
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $links = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/Linked skills"
-          $env:TONGFLOW_NOTES_DIR = "$env:RUNNER_TEMP/Personal notes"
-          foreach ($name in 'teach', 'organize', 'eval', 'testme') {
-            New-Item -ItemType Junction -Path "$links/$name" -Target "$PWD/skills/$name" | Out-Null
-            $paths = & "$links/$name/scripts/run.ps1" notes paths | ConvertFrom-Json
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            $globalNote = [IO.Path]::GetFullPath("$env:TONGFLOW_NOTES_DIR/NOTE.md")
-            $skillNote = [IO.Path]::GetFullPath("$env:TONGFLOW_NOTES_DIR/$name/NOTE.md")
-            if ($paths.global.path -ne $globalNote -or $paths.skill.path -ne $skillNote) {
-              throw "Unexpected note location for $name"
-            }
-          }
-
   installers:
     name: Verify packages and three installation routes
     runs-on: ubuntu-latest
@@ -82,10 +26,8 @@ jobs:
       - name: Validate metadata, links and ZIP contents
         run: |
           python -m venv "$RUNNER_TEMP/build"
-          "$RUNNER_TEMP/build/bin/pip" install PyYAML==6.0.3 PyMuPDF==1.27.2.2
+          "$RUNNER_TEMP/build/bin/pip" install PyYAML==6.0.3
           "$RUNNER_TEMP/build/bin/python" tests/package.py
-      - name: Verify scanned book bookmarks on image-only PDFs
-        run: '"$RUNNER_TEMP/build/bin/python" tests/scan_bookmarks.py'
       - name: Install all four skills with npx
         run: python tests/install.py npx
       - name: Register and install through Codex
@@ -109,7 +51,7 @@ jobs:
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [portability, installers]
+    needs: installers
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:

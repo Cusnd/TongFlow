@@ -4,13 +4,11 @@ Edit the canonical folders in [skills](skills). Keep each skill self-contained s
 
 Use English for bundled instructions, descriptions, examples and tool messages. Keep the English and Simplified Chinese READMEs in sync. Write prompts that follow the user's language and preserve original quotations, including when another language is requested for the deliverable.
 
-## Verify a change
+## Verify distribution and installation
 
-Use Python 3.10+ for the runtime tests. The distribution check additionally uses PyYAML. Run it from a Git checkout after staging any new files you intend to ship.
+CI checks the release packages and installs all four skills with npx, Codex and Antigravity on Ubuntu. The checks verify the installed files and plugin registration. Run the packaging step with Python 3.10+ in a Git checkout after staging any new files you intend to ship.
 
 ```sh
-python tests/portable.py
-python tests/assessments.py
 python -m pip install PyYAML
 python tests/package.py
 ```
@@ -25,10 +23,17 @@ python tests/install.py agy
 
 Keep personal Notes, real learning databases, credentials and collection records out of commits and examples. Use only synthetic inputs in tests. Check that changed links work in both README files.
 
+## Optional local diagnostics
+
+Run these only when investigating a specific issue. They are outside CI and the release process.
+
+- `python tests/portable.py` exercises notes, library locations, references and upgrades with synthetic data.
+- `python tests/assessments.py` exercises goals, coverage records, scoring and regrading in a temporary profile.
+
 For the optional Organize PDF helper, run `python tests/scan_bookmarks.py` with PyMuPDF installed. The test creates an image-only book, checks navigation and compares rendered pixels without OCR.
 
 For the optional Testme examples, run `python tests/papers.py` with Playwright, Chromium, XeLaTeX and PyMuPDF installed. Use `--chromium PATH` to select a local browser executable. The checks run offline with temporary files.
 
 ## Release
 
-Update the version in `plugin.json` and the changelog together. Run the tests before tagging. A matching `vX.Y.Z` tag triggers the release workflow after validation. It builds the full plugin, individual skill archives and SHA-256 checksums from tracked files. npm publishing and official store submissions are separate from this repository.
+Update the version in `plugin.json` and the changelog together. Tag the stable commit as `vX.Y.Z`. The release workflow publishes after the package and installation checks pass. It builds the full plugin, individual skill archives and SHA-256 checksums from tracked files. npm publishing and official store submissions are separate from this repository.
