@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tongflow",
   "version": "0.2.0",
-  "description": "Learn with Teach, check coverage with Eval, test understanding with Testme and connect evidence across time with Organize.",
+  "description": "Trace sources with Trajectory, learn with Teach, check coverage with Eval, practice with Testme and organize evidence with Organize.",
   "author": {
     "name": "Cusnd",
     "url": "https://github.com/Cusnd"
@@ -15,14 +15,14 @@
     "com.openai": {
       "interface": {
         "displayName": "TongFlow",
-        "shortDescription": "Learn, assess and organize",
-        "longDescription": "Teach adapts to your questions. Eval identifies what you still need to study for your goals. Testme creates tests and grades your work. Organize connects sources and traces changes in your understanding or decisions. Each skill works on its own and follows your language.",
+        "shortDescription": "Trace, learn and assess",
+        "longDescription": "Trajectory links concise reading notes to the original pages. Teach adapts to your questions. Eval identifies what you still need to study for your goals. Testme creates tests and grades your work. Organize connects sources and traces changes in your understanding or decisions. Each skill works on its own and follows your language.",
         "developerName": "Cusnd",
         "category": "Productivity",
         "websiteURL": "https://github.com/Cusnd/TongFlow",
         "defaultPrompt": [
           "Teach me binary search in my language with a worked example and save a Markdown study guide.",
-          "Organize this material around the decisions we made and link to the evidence.",
+          "Trace how these books develop their ideas and organize a reading guide with links to the original pages.",
           "Check what my studies cover against my goal and prepare a test on topics I have studied."
         ],
         "logo": "./assets/logo.svg",

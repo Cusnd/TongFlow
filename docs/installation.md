@@ -2,7 +2,7 @@
 
 [English overview](../README.md) · [Simplified Chinese overview](../README.zh-CN.md)
 
-Pick one channel per environment. Keep directory names intact when copying skills. Notes and persistent storage use Python 3.10+ with the standard library.
+Pick one channel per environment. Keep directory names intact when copying skills. Trajectory uses ordinary text files for reading notes. The other four skills use Python 3.10+ with the standard library for settings and persistent storage.
 
 For [scanned book bookmarks](../skills/organize/references/scanned-books.md), use a host that can visually inspect rendered pages. Only the optional PDF helper needs PyMuPDF. Use an existing environment with `pymupdf` or run `python -m pip install PyMuPDF` in your chosen environment. Run the helper with that same interpreter. No OCR service or separate model API key is required.
 
@@ -14,15 +14,16 @@ Use [skills](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) t
 
 ```sh
 npx skills add Cusnd/TongFlow --list
+npx skills add Cusnd/TongFlow --skill trajectory -a codex -g
 npx skills add Cusnd/TongFlow --skill teach -a codex -g
 npx skills add Cusnd/TongFlow --skill organize -a antigravity-cli -g
 npx skills add Cusnd/TongFlow --skill eval testme -a codex -g
-npx skills add Cusnd/TongFlow --skill teach organize eval testme -a codex -a antigravity-cli
+npx skills add Cusnd/TongFlow --skill trajectory teach organize eval testme -a codex -a antigravity-cli
 ```
 
 The last line installs into the current project. Add `-g` to install across projects. Codex and Antigravity CLI can share the same skills directory. For a specific published Git tag, append `@vX.Y.Z` to the repository name.
 
-Check `npx skills list` or `npx skills list -g`. Update the selected skills with `npx skills update teach organize eval testme`, omitting any you do not use. If another project provides a skill with the same name, check its source before replacing it. Use `npx skills remove` to select what to uninstall.
+Check `npx skills list` or `npx skills list -g`. Update the selected skills with `npx skills update trajectory teach organize eval testme`, omitting any you do not use. If another project provides a skill with the same name, check its source before replacing it. Use `npx skills remove` to select what to uninstall.
 
 ## Codex
 
@@ -54,7 +55,7 @@ agy plugin install https://github.com/Cusnd/TongFlow
 agy plugin list --json
 ```
 
-For a local checkout, run `agy plugin validate --strict .` and `agy plugin install .` from its root. To change versions, back up any local edits to the installed scripts, uninstall with `agy plugin uninstall tongflow`, then install the desired checkout. Check the reported version and all four skill names.
+For a local checkout, run `agy plugin validate --strict .` and `agy plugin install .` from its root. To change versions, back up any local edits to the installed scripts, uninstall with `agy plugin uninstall tongflow`, then install the desired checkout. Check the reported version and all five skill names.
 
 ## Troubleshooting
 

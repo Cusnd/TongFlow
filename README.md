@@ -4,14 +4,17 @@
 
 [Simplified Chinese](README.zh-CN.md) · [Installation and updates](docs/installation.md) · [Personal notes](docs/preferences.md) · [MIT](LICENSE)
 
-Four independent skills for people who want to understand a subject, check their own progress and decide what to do next. Install any skill on its own or combine them in one plugin.
+Five independent skills for people who want to understand a subject, check their own progress and decide what to do next. Install any skill on its own or combine them in one plugin.
 
 | Skill | Try asking | What you get |
 | --- | --- | --- |
+| [Trajectory](skills/trajectory/SKILL.md) | “Leave short notes on these two books so I can find where each author introduces the same idea.” | Each book’s sequence, key ideas and methods, with the context and page references needed to reopen the original. |
 | [Teach](skills/teach/SKILL.md) | “Show me why binary search sometimes gets stuck. Save a Markdown worked example for later.” | An explanation now, study materials you can keep, and a local history of your questions and feedback. |
 | [Eval](skills/eval/SKILL.md) | “Compare what I've studied with my goal and the syllabus. What have I missed?” | Evidence of study coverage, gaps in the references themselves and suggestions with reasons. |
 | [Testme](skills/testme/SKILL.md) | “Test my understanding of binary search. Then grade my proof.” | A choice of printable LaTeX, interactive HTML or Markdown, and feedback grounded in your answers. |
 | [Organize](skills/organize/SKILL.md) | “How did our design change? Trace the decisions back to these notes and drafts.” | A synthesis or navigable guide that connects sources, preserves disagreements and can be updated. |
+
+Trajectory reads the selected material closely and keeps [short, searchable notes](skills/trajectory/references/analysis.md) on what would be hard to find again. For substantial work, independent agents normally check the scope and acceptance criteria up front, then try the finished notes as new readers. If delegation is unavailable or declined, the lead performs both checks. Ask explicitly for independent research such as new proofs or solutions.
 
 Teach uses the learner’s own words to continue a lesson. Earlier handouts are for the reader. When the host supports delegation, a separate agent can prepare or revise them while the conversation continues. Organize starts from the conversation, files and links you supply. It asks before moving originals.
 
@@ -29,7 +32,7 @@ One learning history can serve many goals. Eval manages them in editable Markdow
 
 ## Install
 
-Choose **one route for each environment**. Direct skills and a plugin can otherwise show up together. Notes and records use the Python 3.10+ standard library. The optional PDF helper uses PyMuPDF and a host with vision. Only the first route needs Node.js with npx.
+Choose **one route for each environment**. Direct skills and a plugin can otherwise show up together. Trajectory needs file access for its notes. The other four skills use Python 3.10+ for preferences and records. The optional PDF helper uses PyMuPDF and a host with vision. Only the first route needs Node.js with npx.
 
 ### 1. Individual skills with npx
 
@@ -46,7 +49,7 @@ codex plugin marketplace add Cusnd/TongFlow
 codex plugin add tongflow@tong-plugins
 ```
 
-This registers the repository’s **Tong Plugins** marketplace. Open a new conversation and select a skill such as `tongflow:eval`. Direct installations use `teach`, `eval`, `testme` and `organize`.
+This registers the repository’s **Tong Plugins** marketplace. Open a new conversation and select a skill such as `tongflow:eval`. Direct installations use `trajectory`, `teach`, `eval`, `testme` and `organize`.
 
 ### 3. Antigravity CLI
 
@@ -55,7 +58,7 @@ agy plugin install https://github.com/Cusnd/TongFlow
 agy plugin list --json
 ```
 
-Look for `tongflow` with all four skills enabled. These installation links point to this repository. No public store listing is required.
+Look for `tongflow` with all five skills enabled. These installation links point to this repository. No public store listing is required.
 
 ## Keep your preferences
 
@@ -64,6 +67,7 @@ Ask Teach to “use a small numerical example before introducing notation from n
 ```text
 ~/.config/tongflow/
 ├── NOTE.md
+├── trajectory/NOTE.md
 ├── teach/NOTE.md
 ├── eval/NOTE.md
 ├── testme/NOTE.md
@@ -74,7 +78,7 @@ All notes are optional. Existing users can keep their [previous paths](docs/pref
 
 ## Language
 
-All four skills reply, ask questions and create materials in the language you use. You can choose another language for a specific output. For example, you can discuss a lesson in Spanish and ask for an English study guide. The skills keep your original words and notes in their original language.
+All five skills reply, ask questions and create materials in the language you use. You can choose another language for a specific output. For example, you can discuss a lesson in Spanish and ask for an English study guide. The skills keep your original words and notes in their original language.
 
 ## What the host provides
 

@@ -5,6 +5,7 @@ You can edit any note as UTF-8 Markdown or ask the agent to update it. Notes are
 | Relative to the notes directory | Applies to |
 | --- | --- |
 | `NOTE.md` | All skills |
+| `trajectory/NOTE.md` | [Reading note preferences](../skills/trajectory/NOTE.example.md) |
 | `teach/NOTE.md` | [Teach example](../skills/teach/NOTE.example.md) |
 | `eval/NOTE.md` | [Eval example](../skills/eval/NOTE.example.md) |
 | `testme/NOTE.md` | [Testme example](../skills/testme/NOTE.example.md) |
@@ -22,7 +23,7 @@ The first applicable location wins for all skills.
 
 Only one root is active at a time. This prevents the other directory from silently restoring cleared preferences. If both exist, you can point `TONGFLOW_NOTES_DIR` at the one you want. No notes are moved or merged automatically.
 
-Run the commands below from the repository root. `paths` reports locations without printing content, `init` creates only missing files and `show` reveals private text. Replace `teach` in the launcher path with the ID of the skill whose note you want to manage.
+Run the commands below from the repository root. `paths` reports locations without printing content, `init` creates only missing files and `show` reveals private text. The launchers are available in Teach, Eval, Testme and Organize. Trajectory reads both notes directly.
 
 ```powershell
 & ./skills/teach/scripts/run.ps1 notes paths
@@ -37,6 +38,14 @@ sh ./skills/teach/scripts/run.sh teach status
 ```
 
 The helper checks the previous content fingerprint to avoid overwriting recent manual edits. It does not retain revision history. Keep private backups if you need earlier versions. See [Note editing commands](../skills/teach/references/preferences.md).
+
+## Reading notes
+
+Trajectory stores notes under `Trajectory/` in your chosen workspace or in a separate location you select. You can also request no retention. Original files stay in place. See [storage choices](../skills/trajectory/references/preferences.md).
+
+Trajectory reads the works or sections you select. It preserves source order, key ideas, methods, easily missed conditions and precise locations. A short note can cover several similar cases. Ask for a narrower scope or finer detail if useful. For substantial work, independent agents normally check scope and acceptance criteria before reading and try the result as new readers after writing. If delegation is unavailable or declined, the lead does both checks.
+
+[Reading notes](../skills/trajectory/references/analysis.md) can double as a searchable index. Try `rg -n -C 2 'reflection|pairing'` in the selected work’s directory, then follow the location back to the original. Check coverage and reported gaps before drawing conclusions about the whole work. Independent solutions and other new research require an explicit request and stay separate.
 
 ## Learning and project data
 

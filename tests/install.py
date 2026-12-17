@@ -10,7 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "Cusnd/TongFlow"
 PLUGIN = "tongflow@tong-plugins"
-SKILLS = ("teach", "organize", "eval", "testme")
+SKILLS = ("trajectory", "teach", "organize", "eval", "testme")
 
 
 def check_install(channel, remote, tmp):

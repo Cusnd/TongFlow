@@ -4,6 +4,18 @@ Select a skill in your host’s picker. The slash names below are shorthand. A h
 
 Use the language you normally speak. Each skill follows your conversation unless you ask otherwise. You can keep the discussion in one language and request a document in another.
 
+## Trajectory
+
+> /trajectory Leave short reading notes for the two textbooks in this folder. I want to find where each author introduces pairing and which diagram the later exercises rely on.
+
+Choose where to save if needed. The notes follow each book in order and point back to the relevant pages, including shared figures or definitions. You can narrow the scope to a chapter or ask for a finer index.
+
+> /trajectory Which examples rely on pairing even though the authors never use that word? Show just the clue, the obstacle it removes and the original pages.
+
+> /trajectory Update the chapter 5 references for the new edition. Preserve my annotations.
+
+> /trajectory For exercise 12 only, work out an independent solution and check it. Keep it separate and link it from the reading notes.
+
 ## Teach
 
 > /teach I understand the basics of reinforcement learning. Why does PPO clip the probability ratio? Show how the probability of one action changes and save a Markdown study guide.
@@ -59,6 +71,8 @@ When the depth is open, Organize asks how much of the book's structure to keep. 
 > /organize Reconstruct why our team changed its design from these discussions and commits. Preserve disagreement and link to the original decisions.
 
 ## Together
+
+> /trajectory /organize Read this collection and build a study guide around the problems I want to solve. Link each approach to the author's original treatment.
 
 > /eval /testme Check my study coverage for this goal and prepare a test on the material I've studied. I want the coverage report even if I finish the test next week.
 

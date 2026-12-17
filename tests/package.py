@@ -11,7 +11,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
-SKILLS = ("teach", "organize", "eval", "testme")
+SCRIPTED_SKILLS = ("teach", "organize", "eval", "testme")
+SKILLS = ("trajectory", *SCRIPTED_SKILLS)
 
 
 def tracked_files():
@@ -50,7 +51,6 @@ def validate(files):
     for key in ("logo", "composerIcon"):
         assert Path(interface[key]).as_posix() in files
     assert {p for p in files if p.endswith("/SKILL.md")} == {f"skills/{s}/SKILL.md" for s in SKILLS}
-    helpers = []
     for name in SKILLS:
         base = ROOT / "skills" / name
         head, meta, body = (base / "SKILL.md").read_text(encoding="utf-8").split("---", 2)
@@ -60,12 +60,15 @@ def validate(files):
         ui = yaml.safe_load((base / "agents/openai.yaml").read_text(encoding="utf-8"))["interface"]
         assert all(isinstance(ui[k], str) and ui[k].strip()
                    for k in ("display_name", "short_description", "default_prompt"))
-        helper = (base / "scripts/notes.py").read_text(encoding="utf-8")
+
+    helpers = []
+    for name in SCRIPTED_SKILLS:
+        helper = (ROOT / "skills" / name / "scripts/notes.py").read_text(encoding="utf-8")
         assert f'SKILL = "{name}"' in helper
         helpers.append(helper.replace(f'SKILL = "{name}"', "SKILL = ..."))
     assert len(set(helpers)) == 1, "All notes.py helpers should follow the same storage rules"
     for path, names in (
-        ("scripts/archive.py", SKILLS),
+        ("scripts/archive.py", SCRIPTED_SKILLS),
         ("scripts/study.py", ("organize", "eval", "testme")),
         ("references/evidence.md", ("organize", "eval", "testme")),
         ("scripts/ledger.py", ("eval", "testme")),

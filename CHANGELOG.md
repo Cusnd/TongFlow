@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added Trajectory for concise reading notes with original locations, independent scope and retrieval checks, and separate research on request.
+
 ## 0.2.0
 
 - Teach sends the complete writing brief with the first assignment to a handout author. It covers the reader’s starting point, examples that distinguish plausible interpretations, connected explanations and a final reading pass. Authors can also consult an optional reference folder chosen by the learner.

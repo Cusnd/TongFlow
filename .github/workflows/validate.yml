@@ -52,7 +52,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/build"
           "$RUNNER_TEMP/build/bin/pip" install PyYAML==6.0.3
           "$RUNNER_TEMP/build/bin/python" tests/package.py
-      - name: Install all four skills with npx
+      - name: Install all five skills with npx
         if: *verify
         run: python tests/install.py npx
       - name: Register and install through Codex

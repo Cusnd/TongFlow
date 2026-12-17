@@ -1,0 +1,4 @@
+interface:
+  display_name: "Trajectory"
+  short_description: "Find key ideas and return to the original passages"
+  default_prompt: "Use $trajectory to make concise reading notes in source order, with key ideas, context and exact locations for later use."

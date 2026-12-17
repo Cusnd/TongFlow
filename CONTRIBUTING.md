@@ -1,12 +1,12 @@
 # Contributing
 
-Edit the canonical folders in [skills](skills). Keep each skill self-contained so it works when installed alone. Preserve the independence of teaching records, assessments, review materials, collection records and user notes. The package test checks shared helpers and references across standalone copies. Keep the four `notes.py` copies identical except for their skill ID. The archive reader is shared, study queries live in Eval, Testme and Organize, and only Eval and Testme ship the archive writer and schema.
+Edit the canonical folders in [skills](skills). Keep each skill self-contained so it works when installed alone. Preserve the independence of teaching records, assessments, review materials, collection records and user notes. The package test checks shared helpers and references across standalone copies. Trajectory reads and writes plain text directly. Keep the other four skills’ `notes.py` copies identical except for their skill ID. The archive reader is shared, study queries live in Eval, Testme and Organize, and only Eval and Testme ship the archive writer and schema.
 
 Use English for bundled instructions, descriptions, examples and tool messages. Keep the English and Simplified Chinese READMEs in sync. Write prompts that follow the user's language and preserve original quotations, including when another language is requested for the deliverable.
 
 ## Verify distribution and installation
 
-CI checks the release packages and installs all four skills with npx, Codex and Antigravity on Ubuntu. The checks verify the installed files and plugin registration.
+CI checks the release packages and installs all five skills with npx, Codex and Antigravity on Ubuntu. The checks verify the installed files and plugin registration.
 
 Pushes to `dev`, `main` and `v*` tags queue by commit SHA. After one successful push check, later pushes of the same commit link to the earlier run and skip installation. A fast-forward preserves that result. A new merge commit, a missing result or a failed lookup triggers a fresh check. Pull requests, manual runs and explicit reruns always run the checks.
 
@@ -26,6 +26,8 @@ python tests/install.py agy
 ```
 
 Keep personal Notes, real learning databases, credentials and collection records out of commits and examples. Use only synthetic inputs in tests. Check that changed links work in both README files.
+
+For Trajectory, check [reading and retrieval behavior](tests/scenarios.md) with isolated synthetic sources.
 
 ## Optional local diagnostics
 
