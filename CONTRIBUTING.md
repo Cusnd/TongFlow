@@ -6,7 +6,11 @@ Use English for bundled instructions, descriptions, examples and tool messages. 
 
 ## Verify distribution and installation
 
-CI checks the release packages and installs all four skills with npx, Codex and Antigravity on Ubuntu. The checks verify the installed files and plugin registration. Run the packaging step with Python 3.10+ in a Git checkout after staging any new files you intend to ship.
+CI checks the release packages and installs all four skills with npx, Codex and Antigravity on Ubuntu. The checks verify the installed files and plugin registration.
+
+Pushes to `dev`, `main` and `v*` tags queue by commit SHA. After one successful push check, later pushes of the same commit link to the earlier run and skip installation. A fast-forward preserves that result. A new merge commit, a missing result or a failed lookup triggers a fresh check. Pull requests, manual runs and explicit reruns always run the checks.
+
+Run the packaging step with Python 3.10+ in a Git checkout after staging any new files you intend to ship.
 
 ```sh
 python -m pip install PyYAML
@@ -36,4 +40,4 @@ For the optional Testme examples, run `python tests/papers.py` with Playwright, 
 
 ## Release
 
-Update the version in `plugin.json` and the changelog together. Tag the stable commit as `vX.Y.Z`. The release workflow publishes after the package and installation checks pass. It builds the full plugin, individual skill archives and SHA-256 checksums from tracked files. npm publishing and official store submissions are separate from this repository.
+Update the version in `plugin.json` and the changelog together. Tag the stable commit as `vX.Y.Z`. After installation checks pass or are reused, the release job always checks the tag against the plugin version and builds the full plugin, individual skill archives and SHA-256 checksums from the tagged files. npm publishing and official store submissions are separate from this repository.
