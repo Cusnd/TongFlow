@@ -2,7 +2,7 @@ name: Validate TongFlow
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -42,6 +42,23 @@ jobs:
           & ./skills/teach/scripts/run.ps1 teach status
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & ./skills/organize/scripts/run.ps1 notes paths
+
+      - name: Check shared notes through Windows directory junctions
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $links = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/Linked skills"
+          $env:TONGFLOW_NOTES_DIR = "$env:RUNNER_TEMP/Personal notes"
+          foreach ($name in 'teach', 'organize') {
+            New-Item -ItemType Junction -Path "$links/$name" -Target "$PWD/skills/$name" | Out-Null
+            $paths = & "$links/$name/scripts/run.ps1" notes paths | ConvertFrom-Json
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $globalNote = [IO.Path]::GetFullPath("$env:TONGFLOW_NOTES_DIR/NOTE.md")
+            $skillNote = [IO.Path]::GetFullPath("$env:TONGFLOW_NOTES_DIR/$name/NOTE.md")
+            if ($paths.global.path -ne $globalNote -or $paths.skill.path -ne $skillNote) {
+              throw "Unexpected note location for $name"
+            }
+          }
 
   installers:
     name: Verify packages and three installation routes
